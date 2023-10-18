@@ -1,0 +1,57 @@
+const mongoose = require("mongoose");
+const bcrypt = require("bcrypt");
+
+const turfSchema = new mongoose.Schema({
+  turf_id: {
+    type: String,
+    required: true,
+    unique: true,
+  },
+  registration_data: {
+    turfName: {
+      type: String,
+      required: true,
+    },
+    contactNumber: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    district: {
+      type: String,
+      required: true,
+    },
+    city: {
+      type: String,
+      required: true,
+    },
+    address: {
+      type: String,
+      required: true,
+    },
+    password: {
+      type: String,
+      required: true,
+    },
+  },
+});
+
+//Static signup
+turfSchema.statics.register = async function (turf_id, regData) {
+  const number = regData.contactNumber;
+  const existingTurf = await this.findOne({ number });
+  
+  if (existingTurf) {
+    throw Error("Turf exists");
+  }
+  const salt = await bcrypt.genSalt(10);
+
+  regData.password = await bcrypt.hash(regData.password, salt);
+
+  await this.create({
+    turf_id,
+    registration_data: regData,
+  });
+};
+
+module.exports = mongoose.model("Turf", turfSchema);
