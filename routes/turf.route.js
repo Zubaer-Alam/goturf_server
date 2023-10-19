@@ -1,8 +1,9 @@
 const express = require("express");
 const router = express.Router();
 
-const { registerTurf } = require("../controllers/turf.controller");
+const { registerTurf, loginTurf } = require("../controllers/turf.controller");
 
-router.post("/register", registerTurf);
+router.post("/registerTurf", registerTurf);
+router.post("/loginTurf", loginTurf);
 
 module.exports = router;

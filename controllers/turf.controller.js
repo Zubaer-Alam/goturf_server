@@ -11,4 +11,15 @@ const registerTurf = async (req, res) => {
   }
 };
 
-module.exports = { registerTurf };
+const loginTurf = async (req, res) => {
+  const { contactNumber, password } = req.body;
+  console.log(req.body)
+  try {
+    const turf = await Turf.login(contactNumber, password);
+    res.status(200).json(turf);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+module.exports = { registerTurf, loginTurf };

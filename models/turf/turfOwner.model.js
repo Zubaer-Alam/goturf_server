@@ -40,7 +40,7 @@ const turfSchema = new mongoose.Schema({
 turfSchema.statics.register = async function (turf_id, regData) {
   const number = regData.contactNumber;
   const existingTurf = await this.findOne({ number });
-  
+
   if (existingTurf) {
     throw Error("Turf exists");
   }
@@ -48,10 +48,28 @@ turfSchema.statics.register = async function (turf_id, regData) {
 
   regData.password = await bcrypt.hash(regData.password, salt);
 
-  await this.create({
+  const turf = await this.create({
     turf_id,
     registration_data: regData,
   });
+  console.log(turf);
+};
+
+// Static login
+turfSchema.statics.login = async function (contactNumber, password) {
+  console.log(contactNumber, password);
+  const turf = await this.findOne({
+    "registration_data.contactNumber": contactNumber,
+  });
+  console.log(turf);
+  if (!turf) {
+    throw Error("Incorrect Number");
+  }
+  const match = await bcrypt.compare(password, turf.registration_data.password);
+  if (!match) {
+    throw Error("Incorrect Password");
+  }
+  return turf;
 };
 
 module.exports = mongoose.model("Turf", turfSchema);
