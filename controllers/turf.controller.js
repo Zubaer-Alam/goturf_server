@@ -10,8 +10,6 @@ const registerTurf = async (req, res) => {
     await Turf.register(req.body);
     const token = createToken(req.body.contactNumber);
     res.cookie("jwt", token);
-
-    console.log(token);
     res.status(201).json({ message: "Turf registered successfully" });
   } catch (error) {
     console.log(error);
@@ -22,8 +20,10 @@ const registerTurf = async (req, res) => {
 const loginTurf = async (req, res) => {
   const { contactNumber, password } = req.body;
   try {
-    const turf = await Turf.login(contactNumber, password);
-    res.status(200).json(turf);
+    await Turf.login(contactNumber, password);
+    const token = createToken(req.body.contactNumber);
+    res.cookie("jwt", token);
+    res.status(200).json({ message: "Logged In" });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
