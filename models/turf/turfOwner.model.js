@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
+const validator = require("validator");
 
 const turfSchema = new mongoose.Schema({
   turf_id: {
@@ -39,23 +40,27 @@ const turfSchema = new mongoose.Schema({
 //Static signup
 turfSchema.statics.register = async function (regData) {
   let currentDate = new Date().toJSON().slice(0, 10);
-  console.log(currentDate);
   const turf_id = currentDate + regData.contactNumber;
   const number = regData.contactNumber;
   const existingTurf = await this.findOne({ number });
 
+  if (!validator.isMobilePhone(number, "bn-BD")) {
+    throw Error("Invalid Number");
+  }
+  if (!validator.isStrongPassword(regData.password)) {
+    throw Error("Weak Password");
+  }
   if (existingTurf) {
     throw Error("Turf exists");
   }
-  const salt = await bcrypt.genSalt(10);
 
+  const salt = await bcrypt.genSalt(10);
   regData.password = await bcrypt.hash(regData.password, salt);
 
-  const turf = await this.create({
+  await this.create({
     turf_id,
     registration_data: regData,
   });
-  console.log(turf);
 };
 
 // Static login
