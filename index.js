@@ -1,15 +1,14 @@
 const express = require("express");
 const app = express();
 const turfRoutes = require("./routes/turf.route");
+const cookieParser = require("cookie-parser");
 
 const cors = require("cors");
-var corsOptions = {
-  origin: "*",
-  OptionsSuccessStatus: 200,
-};
-
+var corsOptions = { origin: "http://localhost:5173", credentials: true };
 const mongoose = require("mongoose");
+
 app.use(cors(corsOptions));
+app.use(cookieParser());
 app.use(express.json());
 
 app.use("/turfs", turfRoutes);

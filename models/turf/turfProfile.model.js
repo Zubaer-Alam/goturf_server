@@ -3,7 +3,10 @@ const mongoose = require("mongoose");
 const turfProfileSchema = new mongoose.Schema({
   turf_id: { type: String, required: true, unique: true },
   turf_logo: { type: String, required: true },
-  turf_ground: { type: [String], required: true },
+  turf_ground: {
+    type: [{ image: { type: String }, description: { type: String } }],
+    required: true,
+  },
 
   turf_slot: {
     day: { type: [String] },
