@@ -2,15 +2,28 @@ const mongoose = require("mongoose");
 
 const turfProfileSchema = new mongoose.Schema({
   turf_id: { type: String, required: true, unique: true },
-  turf_logo: { type: String, required: true },
-  turf_ground: {
-    type: [{ image: { type: String }, description: { type: String } }],
+
+  status: { type: String },
+
+  basic: {
+    turf_logo: { type: String },
+    about: { type: String },
+    location: { type: String },
+    owner_name: { type: String },
+    owner_nid: { type: String },
+    license: { type: String },
   },
 
-  turf_slot: {
-    day: { type: [String] },
-    night: { type: [String] },
-    evening: { type: [String] },
+  config: {
+    ground: {
+      type: [{ image: { type: String }, description: { type: String } }],
+    },
+
+    turf_slots: {
+      day: { type: [String] },
+      night: { type: [String] },
+      evening: { type: [String] },
+    },
   },
 
   turf_gallery: {
@@ -21,31 +34,23 @@ const turfProfileSchema = new mongoose.Schema({
     },
   },
 
-  turf_faq: { type: [String] },
-  turf_license: { type: String, required: true },
-  turf_owner_nid: { type: String, required: true },
-
-  payment_method: {
+  accounts: {
     bank_account: {
-      bank_name: { type: String, required: true },
-      bank_branch: { type: String, required: true },
-      account_number: { type: String, required: true },
+      bank_name: { type: String },
+      bank_branch: { type: String },
+      account_number: { type: String },
     },
     bkash: {
-      isPersonal: { type: Boolean, required: true },
-      bkash_number: { type: String, required: true },
+      isPersonal: { type: Boolean },
+      bkash_number: { type: String },
     },
     nagad: {
-      isPersonal: { type: Boolean, required: true },
-      nagad_number: { type: String, required: true },
+      isPersonal: { type: Boolean },
+      nagad_number: { type: String },
     },
   },
 
-  status: {
-    type: Boolean,
-    required: true,
-    default: false,
-  },
+  faq: { type: [String] },
 });
 
 module.exports = mongoose.model("turfProfile", turfProfileSchema);
