@@ -44,7 +44,8 @@ userSchema.statics.login = async function (number, password) {
   if (!match) {
     throw Error("Incorrect Password");
   }
-  return user;
+  console.log(user)
+  return user.name;
 };
 
 module.exports = mongoose.model("User", userSchema);

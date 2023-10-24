@@ -1,6 +1,7 @@
 const express = require("express");
 const app = express();
 const turfRoutes = require("./routes/turf.route");
+const userRoutes = require("./routes/user.route");
 const cookieParser = require("cookie-parser");
 
 const cors = require("cors");
@@ -12,6 +13,7 @@ app.use(cookieParser());
 app.use(express.json());
 
 app.use("/turfs", turfRoutes);
+app.use("/users", userRoutes);
 
 mongoose
   .connect("mongodb://localhost:1000/goTurf")
