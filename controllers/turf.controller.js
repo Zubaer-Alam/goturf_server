@@ -1,4 +1,5 @@
 const Turf = require("../models/turf/turfOwner.model");
+const  TurfProfile = require("../models/turf/turfProfile.model")
 const jwt = require("jsonwebtoken");
 
 const createToken = (number) => {
@@ -29,6 +30,37 @@ const loginTurf = async (req, res) => {
   }
 };
 
-const insertTurfSettings = (req, res) => {};
+const saveSettings = async (req, res) => {
+  try {
+    const { turf_id, basic_info } = req.body;
 
-module.exports = { registerTurf, loginTurf };
+    let turfProfile = await TurfProfile.findOne({ turf_id });
+
+    if (!turfProfile) {
+      turfProfile = new TurfProfile({
+        turf_id,
+        status: 'draft',
+        basic_info,
+        config,
+        turf_gallery,
+        accounts,
+        faq,
+      });
+    } else {
+      // If it exists, update the basic_info and set the status to 'draft'
+      turfProfile.basic_info = basic_info;
+      turfProfile.status = 'draft';
+    }
+
+    await turfProfile.save();
+
+    res.json({ message: 'Basic info saved successfully' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+
+
+module.exports = { registerTurf, loginTurf, saveSettings };
