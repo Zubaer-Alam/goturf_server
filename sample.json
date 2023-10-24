@@ -1,0 +1,39 @@
+{
+  "turf_id": "2023-10-23+8801883652134",
+  "turf_logo": "public-html/logos/logo.png",
+  "turf_ground": [
+    { "image": "public-html/images/image1.jpg", "description": "ground info" },
+    { "image": "public-html/images/image2.jpg", "description": "ground info" },
+    { "image": "public-html/images/image3.jpg", "description": "ground info" }
+  ],
+
+  "turf_slot": {
+    "day": ["8:00 10:00"],
+    "night": ["21:00 22:00", "22:00 23:00"],
+    "evening": ["18:00 19:00", "19:00 20:00", "20:00 21:00"]
+  },
+
+  "turf_gallery": [
+    "public-html/images/img1.jpg",
+    "public-html/images/img1.jpg",
+    "public-html/images/img1.jpg"
+  ],
+  "turf_faq": ["Yes", "sometimes", "answer", "maybe", "answer"],
+  "turf_license": "public-html/images/license.jpg",
+  "turf_owner_nid": "public-html/images/nid.jpg",
+  "payment_method": {
+    "bank_account": {
+      "bank_name": "DBBL",
+      "bank_branch": "WASA",
+      "account_number": "4018737462300"
+    },
+    "bkash": {
+      "isPersonal": true,
+      "bkash_number": "01817235047"
+    },
+    "nagad": {
+      "isPersonal": false,
+      "nagad_number": "01883652134"
+    }
+  }
+}

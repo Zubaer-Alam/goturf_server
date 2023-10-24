@@ -5,7 +5,6 @@ const turfProfileSchema = new mongoose.Schema({
   turf_logo: { type: String, required: true },
   turf_ground: {
     type: [{ image: { type: String }, description: { type: String } }],
-    required: true,
   },
 
   turf_slot: {

@@ -44,6 +44,10 @@ turfSchema.statics.register = async function (regData) {
   const number = regData.contactNumber;
   const existingTurf = await this.findOne({ number });
 
+  if (existingTurf) {
+    throw Error("Turf with this number already exists");
+  }
+
   if (!validator.isMobilePhone(number, "bn-BD")) {
     throw Error("Invalid Number");
   }
@@ -61,6 +65,7 @@ turfSchema.statics.register = async function (regData) {
     turf_id,
     registration_data: regData,
   });
+  return turf_id;
 };
 
 // Static login
@@ -77,7 +82,7 @@ turfSchema.statics.login = async function (contactNumber, password) {
   if (!match) {
     throw Error("Incorrect Password");
   }
-  return turf;
+  return turf.turf_id;
 };
 
 module.exports = mongoose.model("Turf", turfSchema);

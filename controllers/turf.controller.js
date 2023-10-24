@@ -7,10 +7,10 @@ const createToken = (number) => {
 
 const registerTurf = async (req, res) => {
   try {
-    await Turf.register(req.body);
-    const token = createToken(req.body.contactNumber);
+    const turf_id = await Turf.register(req.body);
+    const token = createToken(req.body.turf_id);
     res.cookie("jwt", token);
-    res.status(201).json({ message: "Turf registered successfully" });
+    res.status(201).json({ turf_id, message: "Turf registered successfully" });
   } catch (error) {
     console.log(error);
     res.status(500).json({ error: error.message });
@@ -20,13 +20,15 @@ const registerTurf = async (req, res) => {
 const loginTurf = async (req, res) => {
   const { contactNumber, password } = req.body;
   try {
-    await Turf.login(contactNumber, password);
+    const turf_id = await Turf.login(contactNumber, password);
     const token = createToken(req.body.contactNumber);
     res.cookie("jwt", token);
-    res.status(200).json({ message: "Logged In" });
+    res.status(200).json({ turf_id, message: "Logged In" });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
 };
+
+const insertTurfSettings = (req, res) => {};
 
 module.exports = { registerTurf, loginTurf };
