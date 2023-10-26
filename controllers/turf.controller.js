@@ -1,5 +1,6 @@
 const Turf = require("../models/turf/turfOwner.model");
-const  TurfProfile = require("../models/turf/turfProfile.model")
+const TurfProfile = require("../models/turf/turfProfile.model");
+const Announcement = require("../models/turf/turfAnnouncement.model");
 const jwt = require("jsonwebtoken");
 
 const createToken = (number) => {
@@ -39,7 +40,7 @@ const saveSettings = async (req, res) => {
     if (!turfProfile) {
       turfProfile = new TurfProfile({
         turf_id,
-        status: 'draft',
+        status: "draft",
         basic_info,
         config,
         turf_gallery,
@@ -49,18 +50,38 @@ const saveSettings = async (req, res) => {
     } else {
       // If it exists, update the basic_info and set the status to 'draft'
       turfProfile.basic_info = basic_info;
-      turfProfile.status = 'draft';
+      turfProfile.status = "draft";
     }
 
     await turfProfile.save();
 
-    res.json({ message: 'Basic info saved successfully' });
+    res.json({ message: "Basic info saved successfully" });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: 'Internal server error' });
+    res.status(500).json({ error: "Internal server error" });
   }
 };
 
+const announcement = async (req, res) => {
+  try {
+    const { announcement_id, turf_id, text, image } = req.body;
 
+    const newAnnouncement = new Announcement({
+      announcement_id,
+      turf_id,
+      text,
+      image,
+    });
 
-module.exports = { registerTurf, loginTurf, saveSettings };
+    await newAnnouncement.save();
+
+    res.status(201).json({ message: "Announcement created successfully" });
+  } catch (error) {
+    console.error(error);
+    res
+      .status(500)
+      .json({ error: "An error occurred while creating the announcement" });
+  }
+};
+
+module.exports = { registerTurf, loginTurf, saveSettings, announcement };
