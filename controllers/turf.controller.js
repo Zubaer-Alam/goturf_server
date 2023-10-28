@@ -3,14 +3,17 @@ const TurfProfile = require("../models/turf/turfProfile.model");
 const Announcement = require("../models/turf/turfAnnouncement.model");
 const jwt = require("jsonwebtoken");
 
-const createToken = (number) => {
-  return jwt.sign({ number }, "appleisgoodforhealth", { expiresIn: "1d" });
+const createToken = (id) => {
+  return jwt.sign({ id }, "appleisgoodforhealth", { expiresIn: "1d" });
 };
 
 const registerTurf = async (req, res) => {
   try {
     const turf_id = await Turf.register(req.body);
-    const token = createToken(req.body.turf_id);
+    const token = createToken(turf_id);
+
+    console.log(token);
+
     res.cookie("jwt", token);
     res.status(201).json({ turf_id, message: "Turf registered successfully" });
   } catch (error) {
@@ -23,12 +26,19 @@ const loginTurf = async (req, res) => {
   const { contactNumber, password } = req.body;
   try {
     const turf_id = await Turf.login(contactNumber, password);
-    const token = createToken(req.body.contactNumber);
+    const token = createToken(turf_id);
+    
     res.cookie("jwt", token);
     res.status(200).json({ turf_id, message: "Logged In" });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
+};
+
+const logoutTurf = (req, res) => {
+  res.clearCookie("jwt");
+  res.status(200);
+  res.end();
 };
 
 const saveSettings = async (req, res) => {
@@ -84,4 +94,10 @@ const announcement = async (req, res) => {
   }
 };
 
-module.exports = { registerTurf, loginTurf, saveSettings, announcement };
+module.exports = {
+  registerTurf,
+  loginTurf,
+  saveSettings,
+  announcement,
+  logoutTurf,
+};

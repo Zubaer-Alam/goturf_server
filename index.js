@@ -5,7 +5,10 @@ const userRoutes = require("./routes/user.route");
 const cookieParser = require("cookie-parser");
 
 const cors = require("cors");
-var corsOptions = { origin: "*" };
+const corsOptions = {
+  origin: true,
+  credentials: true,
+};
 const mongoose = require("mongoose");
 
 app.use(cors(corsOptions));

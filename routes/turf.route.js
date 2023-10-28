@@ -4,16 +4,17 @@ const router = express.Router();
 const {
   registerTurf,
   loginTurf,
+  logoutTurf,
   saveSettings,
-  announcement
+  announcement,
 } = require("../controllers/turf.controller");
 
 const { handleImageUpload } = require("../controllers/imageUpload.controller");
 
 router.post("/registerTurf", registerTurf);
 router.post("/loginTurf", loginTurf);
+router.get("logoutTurf", logoutTurf);
 router.post("/profileSettings", saveSettings);
-router.post("/imageUpload", handleImageUpload);
-router.post("/announcement",announcement);
+router.post("/announcement", announcement);
 
 module.exports = router;

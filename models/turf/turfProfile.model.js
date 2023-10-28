@@ -19,7 +19,7 @@ const turfProfileSchema = new mongoose.Schema({
       sport: { type: String },
       name: { type: String },
       description: { type: String },
-      image: { type: String },
+      image: [{ type: String }],
 
       slots: {
         day: { price: { type: String }, schedule: { type: String } },
