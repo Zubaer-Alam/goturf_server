@@ -21,7 +21,7 @@ app.use("/turfs", turfRoutes);
 app.use("/users", userRoutes);
 
 mongoose
-  .connect("mongodb://localhost:1000/goTurf")
+  .connect("mongodb://db/goTurf")
   .then(() => console.log("Database connected"));
 
 app.listen(3000, () => console.log("server running"));
