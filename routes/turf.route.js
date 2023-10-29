@@ -15,7 +15,7 @@ const { handleImageUpload } = require("../controllers/imageUpload.controller");
 router.post("/registerTurf", registerTurf);
 router.post("/loginTurf", loginTurf);
 router.post("/logoutTurf", logout);
-router.post("/profileSettings", saveSettings);
+router.post("/addBasicInfo", saveSettings);
 router.post("/announcement", announcement);
 
 module.exports = router;
