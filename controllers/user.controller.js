@@ -6,8 +6,8 @@ const loginUser = async (req, res) => {
   const { number, password } = req.body;
   try {
     const name = await User.login(number, password);
-    const token = createToken(number);
-    res.cookie("jwt", token).status(200) .json({ name, number });
+    const token = await createToken(number);
+    res.cookie("jwt", token).status(200).json({ name, number, token });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
