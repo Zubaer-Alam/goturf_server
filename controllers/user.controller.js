@@ -5,9 +5,9 @@ const { createToken } = require("../util");
 const loginUser = async (req, res) => {
   const { number, password } = req.body;
   try {
-    const name = await User.login(number, password);
+    const name = User.login(number, password);
     const token = await createToken(number);
-    res.cookie("jwt", token).status(200).json({ name, number, token });
+    res.status(200).cookie("jwt", token).json({ name, number, token });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
@@ -19,9 +19,7 @@ const registerUser = async (req, res) => {
   try {
     await User.register(name, number, password);
     const token = createToken(number);
-
-    res.status(200).cookie("jwt", token).json({ name, number });
-    
+    res.status(200).cookie("jwt", token).json({ name, number, token });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }

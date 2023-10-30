@@ -11,7 +11,6 @@ const registerTurf = async (req, res) => {
       .cookie("jwt", token)
       .status(200)
       .json({ turf_id, message: "Turf registered successfully" });
-
   } catch (error) {
     console.log(error);
     res.status(500).json({ error: error.message });
@@ -27,13 +26,12 @@ const loginTurf = async (req, res) => {
       .cookie("jwt", token)
       .status(200)
       .json({ turf_id, message: "Logged In" });
-
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
 };
 
-const saveSettings = async (req, res) => {
+const addBasicInfo = async (req, res) => {
   try {
     const { turf_id, basic_info } = req.body;
 
@@ -42,7 +40,6 @@ const saveSettings = async (req, res) => {
     if (!turfProfile) {
       turfProfile = new TurfProfile({
         turf_id,
-        status: "draft",
         basic_info,
         config,
         turf_gallery,
@@ -89,6 +86,6 @@ const announcement = async (req, res) => {
 module.exports = {
   registerTurf,
   loginTurf,
-  saveSettings,
+  addBasicInfo,
   announcement,
 };
