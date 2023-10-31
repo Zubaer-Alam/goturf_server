@@ -33,33 +33,26 @@ const loginTurf = async (req, res) => {
 
 const addBasicInfo = async (req, res) => {
   try {
-    const { turf_id, basic_info } = req.body;
+    const { turf_id, basic } = req.body;
 
-    let turfProfile = await TurfProfile.findOne({ turf_id });
+    console.log(basic);
 
-    if (!turfProfile) {
-      turfProfile = new TurfProfile({
-        turf_id,
-        basic_info,
-        config,
-        turf_gallery,
-        accounts,
-        faq,
-      });
-    } else {
-      // If it exists, update the basic_info and set the status to 'draft'
-      turfProfile.basic_info = basic_info;
-      turfProfile.status = "draft";
-    }
+    const turfProfile = new TurfProfile({
+      turf_id,
+      basic,
+    });
 
     await turfProfile.save();
 
-    res.json({ message: "Basic info saved successfully" });
+    res.json({ message: "Turf profile saved successfully" });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Internal server error" });
   }
 };
+
+
+
 
 const announcement = async (req, res) => {
   try {

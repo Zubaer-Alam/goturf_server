@@ -12,6 +12,7 @@ const turfProfileSchema = new mongoose.Schema({
     owner_name: { type: String },
     owner_nid: { type: String },
     license: { type: String },
+    facilities: { type: [String] },
   },
 
   ground: [
@@ -52,7 +53,6 @@ const turfProfileSchema = new mongoose.Schema({
       nagad_number: { type: String },
     },
   },
-
   faq: { type: [String] },
 });
 

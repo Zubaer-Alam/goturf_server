@@ -1,24 +1,21 @@
 const express = require("express");
 const app = express();
-const cookieParser = require("cookie-parser");
+const path = require("path");
+const cors = require("cors");
 const fileUpload = require("express-fileupload");
 const turfRoutes = require("./routes/turf.route");
 const userRoutes = require("./routes/user.route");
-const path = require("path");
-const cors = require("cors");
+const TurfProfile = require("./models/turf/turfProfile.model");
 const corsOptions = {
   origin: true,
-  credentials: true,
 };
 const mongoose = require("mongoose");
-const { v4: uuidv4 } = require("uuid");
-const publicDirectory = path.join(__dirname, "public");
 
+const publicDirectory = path.join(__dirname, "public");
 app.use(express.static(publicDirectory));
 app.use("/image", express.static(path.join(publicDirectory, "image")));
 
 app.use(cors(corsOptions));
-app.use(cookieParser());
 app.use(express.json());
 app.use(fileUpload());
 
@@ -27,45 +24,62 @@ app.use("/turfs", turfRoutes);
 app.use("/users", userRoutes);
 
 mongoose
-  .connect("mongodb://zubaer:88888888@184.94.215.101:27017/goturf")
+  .connect("mongodb://zubaer:88888888@localhost:27017/goturf")
   .then(() => console.log("Database connected"));
 
-const uploadImage = (req, res) => {
-  if (!req.files || !req.files.img) {
-    return res
-      .status(400)
-      .json({ error: "No files were uploaded or img is missing." });
-  }
-  try {
-    const file = req.files.img;
-    if (!file.mimetype) {
-      console.error("File mimetype is undefined:");
-      return res.status(400).json({
-        error: "File mimetype is undefined. Cannot process the file.",
-      });
-    }
-    const allowedFileTypes = ["image/jpeg", "image/png", "image/jpg"];
-    const filename = uuidv4() + path.extname(file.name);
-    const filePath = path.join(publicDirectory, "image", filename);
-
-    file.mv(filePath, (err) => {
+const uploadFile = async (file, destination) => {
+  if (file) {
+    const filename = Date.now() + file.name;
+    file.mv(path.join(publicDirectory, destination, filename), (err) => {
       if (err) {
-        console.error("Error uploading file:", err);
-        return res.status(500).json({ error: "File upload failed." });
+        return err;
       }
-      console.log("File uploaded successfully:", filename);
-      return res
-        .status(200)
-        .json({ message: "File uploaded successfully", filename });
+      console.log("File uploaded");
     });
-  } catch (err) {
-    console.error("Error handling file upload:", err);
-    return res
-      .status(500)
-      .json({ error: "Server error while handling file upload." });
+    return filename;
+  }
+  return "";
+};
+
+const uploadBasicInfo = async (req, res) => {
+  try {
+    const { turf_id, basic } = req.body;
+    const basicInfo = JSON.parse(basic);
+
+    const ownerNIDFilename = await uploadFile(req.files.imagesNID, "image");
+    const licenseFilename = await uploadFile(req.files.imagesLicence, "image");
+
+    const basicInfoData = {
+      location: basicInfo.location,
+      about: basicInfo.aboutTurf,
+      owner_name: basicInfo.ownerName,
+      owner_nid: ownerNIDFilename,
+      license: licenseFilename,
+      facilities: basicInfo.facilities,
+    };
+
+    let turfProfile = await TurfProfile.findOne({ turf_id });
+
+    if (!turfProfile) {
+      turfProfile = new TurfProfile({
+        turf_id,
+        status: "draft",
+        basic: basicInfoData,
+      });
+    } else {
+      turfProfile.basic = basicInfoData;
+      turfProfile.status = "draft";
+    }
+
+    await turfProfile.save();
+
+    res.json({ message: "Basic info saved successfully" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
   }
 };
 
-app.post("/turfs/imageUpload", uploadImage);
+app.post("/addBasicInfo", uploadBasicInfo);
 
-app.listen(3000, () => console.log("server running"));
+app.listen(3000, () => console.log("Server running"));
