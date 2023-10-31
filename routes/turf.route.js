@@ -7,10 +7,8 @@ const {
   addBasicInfo,
   announcement,
 } = require("../controllers/turf.controller");
-
 const { logout } = require("../util");
-
-const { handleImageUpload } = require("../controllers/imageUpload.controller");
+const { uploadImage } = require("../controllers/imageUpload.controller");
 
 router.post("/registerTurf", registerTurf);
 router.post("/loginTurf", loginTurf);
