@@ -34,30 +34,17 @@ const loginTurf = async (req, res) => {
 const addBasicInfo = async (req, res) => {
   try {
     const { turf_id, basic } = req.body;
-    const basicInfo = JSON.parse(basic);
+    const { location, aboutTurf, ownerName, facilities } = JSON.parse(basic);
 
     const ownerNIDFilename = await uploadFile(req.files.imagesNID, "image");
     const licenseFilename = await uploadFile(req.files.imagesLicence, "image");
 
-    const basicInfoData = {
-      location: basicInfo.location,
-      about: basicInfo.aboutTurf,
-      owner_name: basicInfo.ownerName,
-      owner_nid: ownerNIDFilename,
-      license: licenseFilename,
-      facilities: basicInfo.facilities,
-    };
-
     let turfProfile = await TurfProfile.findOne({ turf_id });
 
     if (!turfProfile) {
-      turfProfile = new TurfProfile({
-        turf_id,
-        status: "draft",
-        basic: basicInfoData,
-      });
+      turfProfile = new TurfProfile({ turf_id, status: "draft", basic: { location, about: aboutTurf, owner_name: ownerName, owner_nid: ownerNIDFilename, license: licenseFilename, facilities } });
     } else {
-      turfProfile.basic = basicInfoData;
+      turfProfile.basic = { location, about: aboutTurf, owner_name: ownerName, owner_nid: ownerNIDFilename, license: licenseFilename, facilities };
       turfProfile.status = "draft";
     }
 
