@@ -31,7 +31,7 @@ const loginTurf = async (req, res) => {
   }
 };
 
-const addBasicInfo = async (req, res) => {
+const addBasic = async (req, res) => {
   try {
     const { turf_id, basic } = req.body;
     const { location, aboutTurf, ownerName, facilities } = JSON.parse(basic);
@@ -39,27 +39,62 @@ const addBasicInfo = async (req, res) => {
     const ownerNIDFilename = await uploadFile(req.files.imagesNID, "image");
     const licenseFilename = await uploadFile(req.files.imagesLicence, "image");
 
-    let turfProfile = await TurfProfile.findOne({ turf_id });
+    const updateObject = {
+      status: "draft",
+      "basic.location": location,
+      "basic.about": aboutTurf,
+      "basic.owner_name": ownerName,
+      "basic.owner_nid": ownerNIDFilename,
+      "basic.license": licenseFilename,
+      "basic.facilities": facilities,
+    };
 
-    if (!turfProfile) {
-      turfProfile = new TurfProfile({ turf_id, status: "draft", basic: { location, about: aboutTurf, owner_name: ownerName, owner_nid: ownerNIDFilename, license: licenseFilename, facilities } });
-    } else {
-      turfProfile.basic = { location, about: aboutTurf, owner_name: ownerName, owner_nid: ownerNIDFilename, license: licenseFilename, facilities };
-      turfProfile.status = "draft";
-    }
+    const result = await TurfProfile.findOneAndUpdate(
+      { turf_id },
+      updateObject,
+      { upsert: true, new: true }
+    );
 
-    await turfProfile.save();
-
-    res.json({ message: "Basic info saved successfully" });
+    res.json({
+      message: "Basic info saved successfully",
+      updatedTurfProfile: result,
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Internal server error" });
   }
 };
 
+const addGround = async (req, res) => {
+  try {
+    const { turf_id, grounds } = req.body;
+    const groundsdata = JSON.parse(grounds)
+    // const filenames = [];
+
+    // const filename = await uploadFile(image, "image");
+
+    const result = await TurfProfile.findOneAndUpdate(
+      { turf_id },
+      {
+        grounds: groundsdata,
+      },
+      { upsert: true, new: true }
+    );
+
+    res.json({
+      message: "Ground data added successfully",
+      updatedTurfProfile: result,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: error });
+  }
+};
+
 const announcement = async (req, res) => {
   try {
     const { announcement_id, turf_id, text, image } = req.body;
+
 
     const newAnnouncement = new Announcement({
       announcement_id,
@@ -82,6 +117,7 @@ const announcement = async (req, res) => {
 module.exports = {
   registerTurf,
   loginTurf,
-  addBasicInfo,
+  addBasic,
+  addGround,
   announcement,
 };
