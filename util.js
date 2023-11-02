@@ -1,5 +1,4 @@
 const path = require("path");
-const fs = require("fs");
 const jwt = require("jsonwebtoken");
 const publicDirectory = path.join(__dirname, "public");
 
@@ -23,18 +22,4 @@ const uploadFile = async (file, destination) => {
   }
 };
 
-const getFileByName = (fileName) => {
-  const fileDirectory = path.join(publicDirectory, "images");
-
-  const filePath = path.join(fileDirectory, fileName);
-
-  if (fs.existsSync(filePath)) {
-    const fileStream = fs.createReadStream(filePath);
-
-    return fileStream;
-  } else {
-    throw new Error("File not found");
-  }
-};
-
-module.exports = { logout, createToken, uploadFile, getFileByName };
+module.exports = { logout, createToken, uploadFile };
