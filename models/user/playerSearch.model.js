@@ -1,14 +1,17 @@
 const mongoose = require("mongoose");
 
 const playerSearchSchema = mongoose.Schema({
-  status: { type: Boolean },
+  // status: { type: Boolean },
 
   sport: { type: String },
-  player: { type: { type: String }, qty: { type: String } },
+  player_type: { type: String },
+  player_qty: { type: String } ,
   ground: { type: String },
 
   match: [{ date: { type: String }, times: { type: [String] } }],
-  contact_number: { type: String },
+  number: { type: String },
 });
+
+
 
 module.exports = mongoose.model("playerSearch", playerSearchSchema);

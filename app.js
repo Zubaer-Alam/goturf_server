@@ -5,6 +5,7 @@ const cors = require("cors");
 const fileUpload = require("express-fileupload");
 const turfRoutes = require("./routes/turf.route");
 const userRoutes = require("./routes/user.route");
+const {uploadImage} = require("./controllers/imageUpload.controller");
 
 const corsOptions = {
   origin: true,
@@ -18,6 +19,9 @@ app.use(fileUpload());
 app.get("/", (req, res) => res.send("<h1>Running</h1>"));
 app.use("/turfs", turfRoutes);
 app.use("/users", userRoutes);
+
+app.post("/uploadSingleImage", uploadImage )
+
 
 mongoose
   .connect("mongodb://zubaer:88888888@184.94.215.101:27017/goturf")

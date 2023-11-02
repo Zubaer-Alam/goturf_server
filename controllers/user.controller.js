@@ -1,13 +1,18 @@
 const User = require("../models/user/user.model");
+const playerRequest = require("../models/user/playerSearch.model");
 const { createToken } = require("../util");
 
 // LOGIN
 const loginUser = async (req, res) => {
   const { number, password } = req.body;
   try {
-    const name = User.login(number, password);
+    const user = await User.login(number, password);
+    console.log(user)
     const token = await createToken(number);
-    res.status(200).cookie("jwt", token).json({ name, number, token });
+    res
+      .status(200)
+      .cookie("jwt", token)
+      .json({ name: user.name, number, token });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
@@ -25,4 +30,28 @@ const registerUser = async (req, res) => {
   }
 };
 
-module.exports = { loginUser, registerUser };
+const addPlayerRequest = async (req, res) => {
+  const {
+    number,
+    sportsType,
+    playerType,
+    playerQuantity,
+    groundLocation,
+    dateTimes,
+  } = req.body;
+
+  console.log(req.body);
+
+  const request = new playerRequest({
+    sport: sportsType,
+    player_type: playerType,
+    player_qty: playerQuantity,
+    ground: groundLocation,
+    match: dateTimes,
+    number,
+  });
+
+  await request.save();
+};
+
+module.exports = { loginUser, registerUser, addPlayerRequest };

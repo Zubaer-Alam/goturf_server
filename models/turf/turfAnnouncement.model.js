@@ -2,10 +2,9 @@ const mongoose = require("mongoose");
 
 const announcementSchema = new mongoose.Schema(
   {
-    status: { type: Boolean, required: true, default: false },
-
-    announcement_id: { type: String, required: true },
     turf_id: { type: String, required: true, unique: true },
+    
+    status: { type: Boolean, default: false },
 
     text: { type: String },
     image: { type: String },

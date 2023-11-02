@@ -1,59 +1,16 @@
 {
-  "turf_id": "*2023-10-23+8801883652134",
-
-  "basic": {
-    "turf_logo": "#public-html/logos/logo.png",
-    "about": "information about the turf",
-    "location": "23.8041° N, 90.4152° E",
-    "owner_name": "Sarfaraz Rahman",
-    "owner_nid": "#public-html/images/nid.jpg",
-    "license": "#public-html/images/license.jpg"
+  "turf_id": "2023-10-3001883652134",
+  "bank": {
+    "name": "Sample Bank",
+    "branch": "Sample Branch",
+    "account_number": "1234567890"
   },
-
-  "config": {
-    "ground": [
-      {
-        "image": "#public-html/images/image1.jpg",
-        "description": "ground1 info"
-      },
-      {
-        "image": "#public-html/images/image2.jpg",
-        "description": "ground2 info"
-      },
-      {
-        "image": "#public-html/images/image3.jpg",
-        "description": "ground3 info"
-      }
-    ],
-
-    "turf_slots": {
-      "day": ["8:00 10:00"],
-      "night": ["21:00 22:00", "22:00 23:00"],
-      "evening": ["18:00 19:00", "19:00 20:00", "20:00 21:00"]
-    }
+  "bkash": {
+    "isPersonal": true,
+    "number": "01712345678"
   },
-
-  "turf_gallery": [
-    "#public-html/images/img1.jpg",
-    "#public-html/images/img1.jpg",
-    "#public-html/images/img1.jpg"
-  ],
-
-  "accounts": {
-    "bank_account": {
-      "bank_name": "DBBL",
-      "bank_branch": "WASA",
-      "account_number": "4018737462300"
-    },
-    "bkash": {
-      "isPersonal": true,
-      "bkash_number": "01817235047"
-    },
-    "nagad": {
-      "isPersonal": false,
-      "nagad_number": "01883652134"
-    }
-  },
-
-  "faq": ["Yes", "sometimes", "answer", "maybe", "answer"]
+  "nagad": {
+    "isPersonal": false,
+    "number": "01987654321"
+  }
 }
