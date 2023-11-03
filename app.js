@@ -7,7 +7,7 @@ const userRoutes = require("./routes/user.route");
 const {uploadImage} = require("./controllers/imageUpload.controller");
 
 const corsOptions = {
-  origin: true,
+    origin: true,
 };
 const mongoose = require("mongoose");
 
@@ -15,15 +15,15 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(fileUpload());
 
-app.get("/", (req, res) => res.send("<h1>Running</h1>"));
+app.get("/", (req, res) => res.send("<h1>running</h1>"));
 
 app.use("/turfs", turfRoutes);
 app.use("/users", userRoutes);
 
-app.post("/uploadSingleImage", uploadImage )
+app.post("/uploadSingleImage", uploadImage)
 
 mongoose
-  .connect("mongodb://zubaer:88888888@localhost:27017/goturf")
-  .then(() => console.log("Database connected"));
+    .connect("mongodb://zubaer:88888888@localhost:27017/goturf")
+    .then(() => console.log("Database connected"));
 
 app.listen(3000, () => console.log("Server running"));
