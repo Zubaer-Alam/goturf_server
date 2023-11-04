@@ -72,7 +72,7 @@ const getTurfData = async (req, res) => {
 
         !turfProfile && res.status(404).json({error: "Turf profile not found"})
 
-        const data = turfProfile[requirement] || {error: "Invalid requirement"}
+        const data = {information : turfProfile[requirement], status : turfProfile.status } || {error: "Invalid requirement"}
         res.status(200).json({data});
     } catch (error) {
         console.error(error);
@@ -163,6 +163,7 @@ const addFAQ = async (req, res) => {
         const {faq, turf_id} = req.body;
         const updatedTurfProfile = await TurfProfile.findOneAndUpdate(
             {turf_id},
+            {status: "pending"},
             {faq: JSON.parse(faq)},
             {upsert: true, new: true}
         );

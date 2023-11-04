@@ -36,22 +36,31 @@ const addPlayerRequest = async (req, res) => {
     sportsType,
     playerType,
     playerQuantity,
+    groundName,
     groundLocation,
     dateTimes,
   } = req.body;
 
-  console.log(req.body);
+  const userExists = await User.findOne({number})
+
+  !userExists && res.status(404).json({error:"user not found"})
 
   const request = new playerRequest({
     sport: sportsType,
     player_type: playerType,
     player_qty: playerQuantity,
-    ground: groundLocation,
+    ground_name: groundName,
+    ground_location: groundLocation,
     match: dateTimes,
     number,
   });
 
   await request.save();
+  res.status(200).json({message:"Data inserted Successfully"})
 };
 
-module.exports = { loginUser, registerUser, addPlayerRequest };
+const addMatchReq = async (req,res)=>{
+
+}
+
+module.exports = { loginUser, registerUser, addPlayerRequest, addMatchReq };
