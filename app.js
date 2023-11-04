@@ -15,7 +15,7 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(fileUpload());
 
-app.get("/", (req, res) => res.send("<h1>server running</h1>"));
+app.get("/", (req, res) => res.send("<h1>running</h1>"));
 
 app.use("/turfs", turfRoutes);
 app.use("/users", userRoutes);
