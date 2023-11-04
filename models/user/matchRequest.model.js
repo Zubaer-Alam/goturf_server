@@ -2,10 +2,13 @@ const mongoose = require("mongoose")
 
 const matchReqSchema = mongoose.Schema({
     sportsType: {type: String},
-    players: {type:String},
+    teamName: {type: String},
+    format: {type: String},
     venueName: {type: String},
     venueLocation: {type: String},
-    playerNumber: {type: String},
+    dateTimes: [{date: {type: String}, time: {type: String}}],
+    paymentType: {type: String},
+    number: {type: String},
 })
 
 module.exports = mongoose.model("matchReq", matchReqSchema)

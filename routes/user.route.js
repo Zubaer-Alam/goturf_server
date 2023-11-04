@@ -4,8 +4,11 @@ const router = express.Router();
 const {
     registerUser,
     loginUser,
+    updateProfile,
     addPlayerRequest,
-    addMatchReq
+    getPlayerRequests,
+    addMatchRequest,
+    getMatchRequests,
 } = require("../controllers/user.controller");
 
 const {logout} = require("../util");
@@ -13,7 +16,14 @@ const {logout} = require("../util");
 router.post("/register", registerUser);
 router.post("/login", loginUser);
 router.post("/logout", logout);
-router.post("/playerReq", addPlayerRequest);
-router.post("/matchReq", addMatchReq);
+
+router.post("/updateProfile", updateProfile);
+
+router.post("/addPlayerReq", addPlayerRequest);
+router.post("/getPlayerReqs", getPlayerRequests);
+
+router.post("/addMatchReq", addMatchRequest);
+router.post("/getMatchReqs", getMatchRequests);
+
 
 module.exports = router;
