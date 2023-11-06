@@ -8,6 +8,7 @@ const userSchema = new mongoose.Schema({
         type: Number,
         unique: true,
     },
+    email: {type: String, unique: true},
     address: {type: String},
     DOB: {type: String},
     password: {type: String},
