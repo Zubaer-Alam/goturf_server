@@ -1,7 +1,9 @@
 const Turf = require("../models/turf/turfOwner.model");
 const TurfProfile = require("../models/turf/turfProfile.model");
 const Announcement = require("../models/turf/turfAnnouncement.model");
+const turfExpense = require("../models/turf/turfExpense.model")
 const {createToken, uploadFile} = require("../util");
+const matchRequest = require("../models/user/matchRequest.model");
 
 const registerTurf = async (req, res) => {
     try {
@@ -72,7 +74,10 @@ const getTurfData = async (req, res) => {
 
         !turfProfile && res.status(404).json({error: "Turf profile not found"})
 
-        const data = {information : turfProfile[requirement], status : turfProfile.status } || {error: "Invalid requirement"}
+        const data = {
+            information: turfProfile[requirement],
+            status: turfProfile.status
+        } || {error: "Invalid requirement"}
         res.status(200).json({data});
     } catch (error) {
         console.error(error);
@@ -200,14 +205,92 @@ const postAnnouncement = async (req, res) => {
     }
 };
 
+const deleteAnnouncement = async (req, res) => {
+    try {
+        const {_id} = req.body;
+        await Announcement.findByIdAndDelete({_id});
+        res.status(200).json({message: "Announcement Deleted"})
+    } catch (error) {
+        res.status(500).json({error: "Internal Server Error"})
+    }
+}
+
+const updateAnnouncement = async (req, res) => {
+    try {
+        const {_id} = req.body
+        await Announcement.findByIdAndUpdate(
+            {_id},
+            {$set: req.body},
+            {upsert: true, new: false}
+        );
+        res.status(200).json({message: "Announcement Updated"})
+    } catch (error) {
+        res.status(500).json({error: "Internal Server Error"})
+    }
+}
+
 const getAnnouncements = async (req, res) => {
-    const { status } = req.body
+    const {status} = req.body
     try {
         const announcements = await Announcement.find({status: status});
         res.status(200).json({announcements});
     } catch (error) {
         console.error(error);
         res.status(500).json({error: "An error occurred while fetching announcements"});
+    }
+};
+
+const addTurfExpense = async (req, res) => {
+    try {
+        const {turf_id, date, head, description, mode, amount} = req.body;
+        turfExists = await Turf.findOne({turf_id})
+
+        if (!turfExists)
+            return res.status(400).json({error: "Turf now found"})
+
+        await turfExpense.findOneAndUpdate(
+            {turf_id},
+            {$set: req.body},
+            {upsert: true, new: true}
+        );
+        res.status(200).json({message: "Turf Expense upserted"});
+    } catch (error) {
+        res.status(500).json({message: "Internal Server Error"});
+    }
+};
+
+const deleteTurfExpense = async (req, res) => {
+    try {
+        const {_id} = req.body;
+        await turfExpense.findByIdAndDelete({_id});
+        res.status(200).json({message: "Turf Expense Deleted"})
+    } catch (error) {
+        res.status(500).json({error: "Internal Server Error"})
+    }
+}
+
+const updateTurfExpense = async (req, res) => {
+    try {
+        const {_id} = req.body
+        await turfExpense.findByIdAndUpdate(
+            {_id},
+            {$set: req.body},
+            {upsert: true, new: false}
+        );
+        res.status(200).json({message: "Turf Expense Updated"})
+    } catch (error) {
+        res.status(500).json({error: "Internal Server Error"})
+    }
+}
+
+const getTurfExpenses = async (req, res) => {
+    const {turf_id} = req.body
+    try {
+        const results = await turfExpense.find({turf_id});
+        res.status(200).json({results});
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({error: "An error occurred while fetching expenses"});
     }
 };
 
@@ -221,5 +304,11 @@ module.exports = {
     addTurfGallery,
     addFAQ,
     postAnnouncement,
+    deleteAnnouncement,
+    updateAnnouncement,
     getAnnouncements,
+    addTurfExpense,
+    deleteTurfExpense,
+    updateTurfExpense,
+    getTurfExpenses,
 };

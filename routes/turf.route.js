@@ -11,7 +11,13 @@ const {
   addTurfGallery,
   addFAQ,
   postAnnouncement,
+  deleteAnnouncement,
+  updateAnnouncement,
   getAnnouncements,
+  addTurfExpense,
+  deleteTurfExpense,
+  updateTurfExpense,
+  getTurfExpenses
 } = require("../controllers/turf.controller");
 const { logout } = require("../util");
 
@@ -27,6 +33,13 @@ router.post("/addTurfGallery",addTurfGallery);
 router.post("/addFAQ",addFAQ);
 
 router.post("/announcement", postAnnouncement);
+router.post("/deleteAnnouncement", deleteAnnouncement);
+router.post("/updateAnnouncement", updateAnnouncement);
 router.post("/getAnnouncements", getAnnouncements);
+
+router.post("/addTurfExpense", addTurfExpense);
+router.post("/deleteTurfExpense",deleteTurfExpense);
+router.post("/updateTurfExpense", updateTurfExpense);
+router.post("/getTurfExpenses", getTurfExpenses);
 
 module.exports = router;
