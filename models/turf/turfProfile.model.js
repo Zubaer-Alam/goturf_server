@@ -5,8 +5,10 @@ const turfProfileSchema = new mongoose.Schema({
 
     status: {type: String, default: "draft"},
 
+    cover_photo: {type: String},
+    turf_logo: {type: String},
+
     basic: {
-        turf_logo: {type: String},
         about: {type: String},
         location: {type: String},
         owner_name: {type: String},

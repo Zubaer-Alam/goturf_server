@@ -18,11 +18,11 @@ const turfSchema = new mongoose.Schema({
       required: true,
       unique: true,
     },
-    district: {
+    division: {
       type: String,
       required: true,
     },
-    city: {
+    district: {
       type: String,
       required: true,
     },

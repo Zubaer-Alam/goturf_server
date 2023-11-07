@@ -33,6 +33,44 @@ const loginTurf = async (req, res) => {
     }
 };
 
+const addCoverPhoto = async (req, res) => {
+    try {
+        const {turf_id} = req.body;
+        const coverPhotoName = await uploadFile(req.files.image, "image");
+
+        await TurfProfile.findOneAndUpdate(
+            {turf_id},
+            {cover_photo: coverPhotoName},
+            {upsert: true, new: true}
+        );
+        res.status(200).json({
+            message: "Cover photo saved successfully"
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({error: "Internal server error"});
+    }
+}
+
+const addTurfLogo = async (req, res) => {
+    try {
+        const {turf_id} = req.body;
+        const turfLogoName = await uploadFile(req.files.image, "image");
+
+        await TurfProfile.findOneAndUpdate(
+            {turf_id},
+            {turf_logo: turfLogoName},
+            {upsert: true, new: true}
+        );
+        res.status(200).json({
+            message: "Turf Logo saved successfully"
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({error: "Internal server error"});
+    }
+}
+
 const addBasic = async (req, res) => {
     try {
         const {turf_id, basic} = req.body;
@@ -72,7 +110,8 @@ const getTurfData = async (req, res) => {
         const {turf_id, requirement} = req.body;
         const turfProfile = await TurfProfile.findOne({turf_id});
 
-        !turfProfile && res.status(404).json({error: "Turf profile not found"})
+        if(!turfProfile)
+            return res.status(404).json({error: "Turf profile not found"})
 
         const data = {
             information: turfProfile[requirement],
@@ -246,13 +285,10 @@ const addTurfExpense = async (req, res) => {
         turfExists = await Turf.findOne({turf_id})
 
         if (!turfExists)
-            return res.status(400).json({error: "Turf now found"})
+            return res.status(400).json({error: "Turf not found"});
 
-        await turfExpense.findOneAndUpdate(
-            {turf_id},
-            {$set: req.body},
-            {upsert: true, new: true}
-        );
+        const expense = new turfExpense(req.body);
+        await expense.save();
         res.status(200).json({message: "Turf Expense upserted"});
     } catch (error) {
         res.status(500).json({message: "Internal Server Error"});
@@ -297,6 +333,8 @@ const getTurfExpenses = async (req, res) => {
 module.exports = {
     registerTurf,
     loginTurf,
+    addCoverPhoto,
+    addTurfLogo,
     addBasic,
     getTurfData,
     addGround,
