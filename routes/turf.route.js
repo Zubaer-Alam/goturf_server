@@ -5,7 +5,7 @@ const {
   registerTurf,
   loginTurf,
   addCoverPhoto,
-    addTurfLogo,
+  addTurfLogo,
   addBasic,
   getTurfData,
   addGround,
