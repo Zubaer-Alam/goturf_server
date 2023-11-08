@@ -14,8 +14,7 @@ const registerTurf = async (req, res) => {
             .status(200)
             .json({turf_id, message: "Turf registered successfully"});
     } catch (error) {
-        console.log(error);
-        res.status(500).json({error: error.message});
+        res.status(500).json({error: error});
     }
 };
 
@@ -71,6 +70,15 @@ const addTurfLogo = async (req, res) => {
     }
 }
 
+const getApprovedTurfs = async (req, res) => {
+    try {
+        const profiles = await TurfProfile.find({status: "approved"})
+        res.status(200).json(profiles)
+    } catch (error) {
+        res.status(500).json({error: "Internal Server Error"})
+    }
+}
+
 const addBasic = async (req, res) => {
     try {
         const {turf_id, basic} = req.body;
@@ -110,7 +118,7 @@ const getTurfData = async (req, res) => {
         const {turf_id, requirement} = req.body;
         const turfProfile = await TurfProfile.findOne({turf_id});
 
-        if(!turfProfile)
+        if (!turfProfile)
             return res.status(404).json({error: "Turf profile not found"})
 
         const data = {
@@ -225,12 +233,12 @@ const addFAQ = async (req, res) => {
 const postAnnouncement = async (req, res) => {
     try {
         const {turf_id, text} = req.body;
-        const imageName = await uploadFile(req.files.image, "image");
+        // const imageName = await uploadFile(req.files.image, "image");
 
         const newAnnouncement = new Announcement({
             turf_id,
             text,
-            image: imageName,
+            // image: imageName,
         });
 
         await newAnnouncement.save();
@@ -239,8 +247,8 @@ const postAnnouncement = async (req, res) => {
     } catch (error) {
         console.error(error);
         res
-            .status(200)
-            .json({error: "An error occurred while creating the announcement"});
+            .status(500)
+            .json({error: "An error occurred while creating the announcement",error});
     }
 };
 
@@ -268,10 +276,20 @@ const updateAnnouncement = async (req, res) => {
     }
 }
 
-const getAnnouncements = async (req, res) => {
-    const {status} = req.body
+const getAnnouncementsById = async (req, res) => {
+    const {turf_id} = req.body
     try {
-        const announcements = await Announcement.find({status: status});
+        const announcements = await Announcement.find({number});
+        res.status(200).json({announcements});
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({error: "An error occurred while fetching announcements"});
+    }
+};
+
+const getApprovedAnnouncements = async (req, res) => {
+    try {
+        const announcements = await Announcement.find({status: true});
         res.status(200).json({announcements});
     } catch (error) {
         console.error(error);
@@ -335,6 +353,7 @@ module.exports = {
     loginTurf,
     addCoverPhoto,
     addTurfLogo,
+    getApprovedTurfs,
     addBasic,
     getTurfData,
     addGround,
@@ -344,7 +363,8 @@ module.exports = {
     postAnnouncement,
     deleteAnnouncement,
     updateAnnouncement,
-    getAnnouncements,
+    getApprovedAnnouncements,
+    getAnnouncementsById,
     addTurfExpense,
     deleteTurfExpense,
     updateTurfExpense,

@@ -29,9 +29,9 @@ const turfProfileSchema = new mongoose.Schema({
                 NightPrice: {type: String},
                 EveningPrice: {type: String},
 
-                Night: {startTime: {type: String}, endTime: {type: String}},
-                Day: {startTime: {type: String}, endTime: {type: String}},
-                Evening: {startTime: {type: String}, endTime: {type: String}},
+                Night: [{startTime: {type: String}, endTime: {type: String}}],
+                Day: [{startTime: {type: String}, endTime: {type: String}}],
+                Evening: [{startTime: {type: String}, endTime: {type: String}}],
             },
         },
     ],

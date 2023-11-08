@@ -6,6 +6,7 @@ const {
   loginTurf,
   addCoverPhoto,
   addTurfLogo,
+  getApprovedTurfs,
   addBasic,
   getTurfData,
   addGround,
@@ -15,7 +16,7 @@ const {
   postAnnouncement,
   deleteAnnouncement,
   updateAnnouncement,
-  getAnnouncements,
+  getAnnouncementsById,
   addTurfExpense,
   deleteTurfExpense,
   updateTurfExpense,
@@ -31,6 +32,7 @@ router.post("/logoutTurf", logout);
 router.post("/addCoverPhoto", addCoverPhoto);
 router.post("/addTurfLogo", addTurfLogo);
 
+router.post("/getApprovedTurfs", getApprovedTurfs);
 router.post("/addBasicInfo", addBasic);
 router.post("/getTurfData", getTurfData);
 router.post("/addGround", addGround);
@@ -41,7 +43,7 @@ router.post("/addFAQ",addFAQ);
 router.post("/announcement", postAnnouncement);
 router.post("/deleteAnnouncement", deleteAnnouncement);
 router.post("/updateAnnouncement", updateAnnouncement);
-router.post("/getAnnouncements", getAnnouncements);
+router.post("/getAnnouncementsById", getAnnouncementsById);
 
 router.post("/addTurfExpense", addTurfExpense);
 router.post("/deleteTurfExpense",deleteTurfExpense);
