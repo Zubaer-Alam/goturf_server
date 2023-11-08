@@ -25,7 +25,7 @@ app.use("/bookings", bookingRoutes);
 app.post("/uploadSingleImage", uploadImage)
 
 mongoose
-    .connect("mongodb://zubaer:88888888@localhost:27017/goturf")
+    .connect("mongodb://zubaer:88888888@184.94.215.101:27017/goturf")
     .then(() => console.log("Database connected"));
 
 app.listen(3000, () => console.log("Server running"));

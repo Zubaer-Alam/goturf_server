@@ -1,23 +1,52 @@
-const booking = require("../models/booking.model")
-const TurfProfile = require("../models/turf/turfProfile.model")
+const booking = require("../models/booking.model");
+const TurfProfile = require("../models/turf/turfProfile.model");
 
-const getGrounds = async (req, res) => {
-    try {
-        const { turf_id } = req.body;
-        const turfProfile = await TurfProfile.findOne({ turf_id });
+const getFormData = async (req, res) => {
+  const { sportsType, groundName, turf_id } = req.body;
 
-        if (!turfProfile) {
-            return res.status(404).json({ message: "Turf profile not found" });
+  try {
+    if (!sportsType) {
+      const turf = await TurfProfile.findOne({ turf_id: turf_id });
+
+      if (turf) {
+        const sportsTypes = turf.grounds.map((ground) => ground.sportsType);
+
+        if (sportsTypes.length > 0) {
+          res.status(200).json({ sportsTypes });
+        } else {
+          res.status(404).json({ error: "No sports types found for this turf" });
         }
-        const grounds = turfProfile.grounds;
-        res.status(200).json({ grounds });
-    } catch (error) {
-        res.status(500).json({ message: "Internal Server Error", error });
+      } else {
+        res.status(404).json({ error: "Turf not found" });
+      }
+    } else if (groundName) {
+      const matchingGround = await TurfProfile.findOne({
+        turf_id: turf_id,
+        "grounds.sportsType": sportsType,
+        "grounds.groundName": groundName,
+      });
+
+      if (matchingGround) {
+        res.status(200).json({
+          groundConfig: matchingGround.grounds[0].groundConfig,
+        });
+      } else {
+        res.status(404).json({ error: "Ground not found" });
+      }
+    } else {
+      const groundNames = await TurfProfile.distinct("grounds.groundName", {
+        turf_id: turf_id,
+        "grounds.sportsType": sportsType,
+      });
+      res.status(200).json({ groundNames });
     }
+  } catch (error) {
+    console.error("Error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
 };
 
-const createBooking = async(req ,res) => {
+const createBooking = async (req, res) => {
+};
 
-}
-
-module.exports = { getGrounds };
+module.exports = { getFormData, createBooking };
