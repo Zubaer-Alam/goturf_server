@@ -37,7 +37,7 @@ const addCoverPhoto = async (req, res) => {
         const {turf_id} = req.body;
         const coverPhotoName = await uploadFile(req.files.image, "image");
 
-        await TurfProfile.findOneAndUpdate(
+        await Turf.findOneAndUpdate(
             {turf_id},
             {cover_photo: coverPhotoName},
             {upsert: true, new: true}
@@ -56,7 +56,7 @@ const addTurfLogo = async (req, res) => {
         const {turf_id} = req.body;
         const turfLogoName = await uploadFile(req.files.image, "image");
 
-        await TurfProfile.findOneAndUpdate(
+        await Turf.findOneAndUpdate(
             {turf_id},
             {turf_logo: turfLogoName},
             {upsert: true, new: true}
@@ -120,7 +120,10 @@ const getTurfData = async (req, res) => {
 
         if (!turfProfile)
             return res.status(404).json({error: "Turf profile not found"})
-
+            
+        if(!requirement)
+            return res.status(200).json(turfProfile)
+            
         const data = {
             information: turfProfile[requirement],
             status: turfProfile.status
@@ -131,6 +134,12 @@ const getTurfData = async (req, res) => {
         res.status(500).json({error: "Internal server error"});
     }
 };
+
+const getTurfInfo = async (req, res) => {
+    const {turf_id} = req.body;
+    const turfLocation = await Turf.findOne({turf_id}).select({ location });
+    res.status(200).json(turfLocation)
+}
 
 const addGround = async (req, res) => {
     try {
@@ -233,12 +242,12 @@ const addFAQ = async (req, res) => {
 const postAnnouncement = async (req, res) => {
     try {
         const {turf_id, text} = req.body;
-        // const imageName = await uploadFile(req.files.image, "image");
+        const imageName = await uploadFile(req.files.image, "image");
 
         const newAnnouncement = new Announcement({
             turf_id,
             text,
-            // image: imageName,
+            image: imageName,
         });
 
         await newAnnouncement.save();
@@ -279,7 +288,7 @@ const updateAnnouncement = async (req, res) => {
 const getAnnouncementsById = async (req, res) => {
     const {turf_id} = req.body
     try {
-        const announcements = await Announcement.find({number});
+        const announcements = await Announcement.find({turf_id});
         res.status(200).json({announcements});
     } catch (error) {
         console.error(error);
@@ -355,6 +364,7 @@ module.exports = {
     addTurfLogo,
     getApprovedTurfs,
     addBasic,
+    getTurfInfo,
     getTurfData,
     addGround,
     addAccount,

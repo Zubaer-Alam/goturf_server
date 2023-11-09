@@ -8,6 +8,10 @@ const turfSchema = new mongoose.Schema({
     required: true,
     unique: true,
   },
+  
+  cover_photo: {type: String},
+  turf_logo: {type: String},
+
   registration_data: {
     turfName: {
       type: String,

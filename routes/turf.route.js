@@ -8,6 +8,7 @@ const {
   addTurfLogo,
   getApprovedTurfs,
   addBasic,
+  getTurfInfo,
   getTurfData,
   addGround,
   addAccount,
@@ -33,6 +34,7 @@ router.post("/addCoverPhoto", addCoverPhoto);
 router.post("/addTurfLogo", addTurfLogo);
 
 router.post("/getApprovedTurfs", getApprovedTurfs);
+router.post("/getTurfInfo", getTurfInfo);
 router.post("/addBasicInfo", addBasic);
 router.post("/getTurfData", getTurfData);
 router.post("/addGround", addGround);

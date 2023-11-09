@@ -7,7 +7,7 @@ const announcementSchema = new mongoose.Schema(
     status: { type: Boolean, default: false },
 
     text: { type: String },
-    // image: { type: String },
+    image: { type: String },
   },
   {
     timestamps: true,
