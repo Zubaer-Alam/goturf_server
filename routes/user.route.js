@@ -6,6 +6,8 @@ const {
     loginUser,
     getProfile,
     updateProfile,
+    updateProfilePhoto,
+    updatePassword,
     addPlayerRequest,
     updatePlayerRequest,
     getPlayerRequests,
@@ -24,6 +26,8 @@ router.post("/logout", logout);
 
 router.post("/getProfile", getProfile);
 router.post("/updateProfile", updateProfile);
+router.post("/updateProfilePhoto", updateProfilePhoto);
+router.post("/updatePassword", updatePassword);
 
 router.post("/addPlayerReq", addPlayerRequest);
 router.post("/updatePlayerReq", updatePlayerRequest);

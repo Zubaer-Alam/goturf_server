@@ -56,7 +56,7 @@ const turfProfileSchema = new mongoose.Schema({
             number: {type: String},
         },
     },
-    faq: {type: [String]},
+    faq: [String],
 });
 
 module.exports = mongoose.model("turfProfile", turfProfileSchema);

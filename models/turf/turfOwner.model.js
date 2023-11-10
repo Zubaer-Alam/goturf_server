@@ -44,7 +44,7 @@ const turfSchema = new mongoose.Schema({
 //Static signup
 turfSchema.statics.register = async function (regData) {
   let currentDate = new Date().toJSON().slice(0, 10);
-  const turf_id = currentDate + regData.contactNumber;
+  const turf_id = currentDate.replace(/-/g, '') + regData.contactNumber;;
   const number = regData.contactNumber;
   const existingTurf = await this.findOne({ number });
 

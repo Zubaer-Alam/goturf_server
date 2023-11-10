@@ -6,26 +6,26 @@ const {createToken} = require("../util");
 const loginUser = async (req, res) => {
     const {number, password} = req.body;
     try {
-        const user = await User.login(number, password);
-        console.log(user)
+        const user_id = await User.login(number, password);
         const token = await createToken(number);
         res
             .status(200)
-            .cookie("jwt", token)
-            .json({name: user.name, number, token});
+            .json({user_id, token});
     } catch (error) {
-        res.status(400).json({error: error.message});
+        res.status(400).json({error: error});
     }
 };
 
 const registerUser = async (req, res) => {
     const {name, number, password} = req.body;
     try {
-        await User.register(name, number, password);
+        const user_id = await User.register(name, number, password);
         const token = createToken(number);
-        res.status(200).cookie("jwt", token).json({name, number, token});
+        res
+            .status(200)
+            .json({user_id, token});
     } catch (error) {
-        res.status(400).json({error: error.message});
+        res.status(400).json({error: error});
     }
 };
 
@@ -52,6 +52,37 @@ const updateProfile = async (req, res) => {
         res.status(200).json({message: "User profile updated successfully", data: updatedUser});
     } catch (error) {
         res.status(500).json({error: "Internal server error"});
+    }
+};
+
+const updateProfilePhoto = async (req, res) => {
+    try {
+        const {number} = req.body;
+        const imageName = await uploadFile(req.files.image, "image");
+
+        await User.findOneAndUpdate(
+            {number},
+            {profileImage: imageName},
+            {upsert: true, new: true}
+        );
+        res.status(200).json({
+            message: "Profile Photo Saved!"
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({error: "Internal server error"});
+    }
+}
+
+const updatePassword = async (req, res) => {
+    const { number, password, newPassword } = req.body;
+
+    try {
+        const response = await User.changePassword(number, password, newPassword);
+        res.status(200).json({ response });
+    } catch (error) {
+        console.error(error.message);
+        res.status(500).json({ error: "An error occurred while updating the password" });
     }
 };
 
@@ -130,7 +161,7 @@ const addMatchRequest = async (req, res) => {
         }
         const request = new matchRequest(req.body);
         await request.save();
-        res.status(200).json({message: "Data upserted successfully", request});
+        res.status(200).json({message: "Data added successfully", request});
     } catch (error) {
         res.status(500).json({error: "Internal server error", error});
     }
@@ -170,7 +201,6 @@ const getMatchRequests = async (req, res) => {
     }
 };
 
-
 const getMatchRequestsById = async (req, res) => {
     try {
         const {number} = req.body;
@@ -186,6 +216,8 @@ module.exports = {
     loginUser,
     getProfile,
     updateProfile,
+    updateProfilePhoto,
+    updatePassword,
     addPlayerRequest,
     deletePlayerRequest,
     updatePlayerRequest,

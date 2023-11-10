@@ -10,11 +10,10 @@ const registerTurf = async (req, res) => {
         const turf_id = await Turf.register(req.body);
         const token = createToken(turf_id);
         res
-            .cookie("jwt", token)
             .status(200)
             .json({turf_id, message: "Turf registered successfully"});
     } catch (error) {
-        res.status(500).json({error: error});
+        res.status(500).json({error: "Internal Server Error"});
     }
 };
 
@@ -24,7 +23,6 @@ const loginTurf = async (req, res) => {
         const turf_id = await Turf.login(contactNumber, password);
         const token = createToken(turf_id);
         res
-            .cookie("jwt", token)
             .status(200)
             .json({turf_id, message: "Logged In"});
     } catch (error) {
@@ -136,10 +134,27 @@ const getTurfData = async (req, res) => {
 };
 
 const getTurfInfo = async (req, res) => {
-    const {turf_id} = req.body;
-    const turfLocation = await Turf.findOne({turf_id}).select({ location });
-    res.status(200).json(turfLocation)
-}
+  const { turf_id } = req.body;
+  try {
+    const turfProfile = await TurfProfile.findOne({ turf_id });
+    const turf = await Turf.findOne({ turf_id }).select(
+      "-registration_data.password"
+    );
+
+    if (!turfProfile || !turf) {
+      return res.status(404).json({ error: "Turf not found" });
+    }
+    const {
+      basic: { location },
+      status,
+    } = turfProfile;
+
+    res.status(200).json({ location, status, turf });
+  } catch (error) {
+    console.error("Error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
 
 const addGround = async (req, res) => {
     try {
@@ -222,16 +237,14 @@ const addTurfGallery = async (req, res) => {
 const addFAQ = async (req, res) => {
     try {
         const {faq, turf_id} = req.body;
-        const updatedTurfProfile = await TurfProfile.findOneAndUpdate(
-            {turf_id},
-            {status: "pending"},
-            {faq: JSON.parse(faq)},
-            {upsert: true, new: true}
+        await TurfProfile.findOneAndUpdate(
+            { turf_id },
+            { status: "pending", faq: JSON.parse(faq) },
+            { upsert: true, new: true }
         );
 
-        res.json({
-            message: "FAQ data added or updated successfully",
-            updatedTurfProfile,
+        res.status(200).json({
+            message: "FAQ data updated successfully"
         });
     } catch (error) {
         console.error(error);
@@ -286,13 +299,23 @@ const updateAnnouncement = async (req, res) => {
 }
 
 const getAnnouncementsById = async (req, res) => {
-    const {turf_id} = req.body
+    const { turf_id, page, perPage } = req.body;
+    const pageNumber = parseInt(page) || 1;
+    const itemsPerPage = parseInt(perPage) || 20; 
+
     try {
-        const announcements = await Announcement.find({turf_id});
-        res.status(200).json({announcements});
+        const totalAnnouncements = await Announcement.countDocuments({ turf_id });
+        const totalPages = Math.ceil(totalAnnouncements / itemsPerPage);
+
+        const announcements = await Announcement.find({ turf_id })
+            .sort({ createdAt: -1 })
+            .skip((pageNumber - 1) * itemsPerPage)
+            .limit(itemsPerPage);
+
+        res.status(200).json({ announcements, totalPages, currentPage: pageNumber });
     } catch (error) {
         console.error(error);
-        res.status(500).json({error: "An error occurred while fetching announcements"});
+        res.status(500).json({ error: "An error occurred while fetching announcements" });
     }
 };
 

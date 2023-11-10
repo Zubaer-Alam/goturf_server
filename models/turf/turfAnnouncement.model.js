@@ -4,7 +4,7 @@ const announcementSchema = new mongoose.Schema(
   {
     turf_id: { type: String, required: true },
     
-    status: { type: Boolean, default: false },
+    status: { type: String, default: "pending" },
 
     text: { type: String },
     image: { type: String },
