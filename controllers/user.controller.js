@@ -9,10 +9,11 @@ const loginUser = async (req, res) => {
         const user_id = await User.login(number, password);
         const token = await createToken(number);
         res
+            .cookie("jwt",token)
             .status(200)
             .json({user_id, token});
     } catch (error) {
-        res.status(400).json({error: error});
+        res.status(400).json({error: error.message});
     }
 };
 
@@ -22,17 +23,18 @@ const registerUser = async (req, res) => {
         const user_id = await User.register(name, number, password);
         const token = createToken(number);
         res
+            .cookie("jwt",token)
             .status(200)
             .json({user_id, token});
     } catch (error) {
-        res.status(400).json({error: error});
+        res.status(400).json({error: error.message});
     }
 };
 
 const getProfile = async (req, res) => {
     try {
-        const {number} = req.body;
-        const profile = await User.findOne({number}).select('-password');
+        const {user_id} = req.body;
+        const profile = await User.findOne({user_id}).select('-password');
         res.status(200).json(profile);
     } catch (error) {
         console.error(error);
@@ -42,14 +44,14 @@ const getProfile = async (req, res) => {
 
 const updateProfile = async (req, res) => {
     try {
-        const {name, email, address, DOB, number} = req.body;
+        const {user_id, name, email, address, DOB} = req.body;
 
         const updatedUser = await User.findOneAndUpdate(
-            {number},
+            {user_id},
             {name, email, address, DOB},
-            {upsert: true, new: false}
+            {upsert: true, new: true}
         );
-        res.status(200).json({message: "User profile updated successfully", data: updatedUser});
+        res.status(200).json({message: "User profile updated successfully", updatedUser});
     } catch (error) {
         res.status(500).json({error: "Internal server error"});
     }
@@ -57,13 +59,13 @@ const updateProfile = async (req, res) => {
 
 const updateProfilePhoto = async (req, res) => {
     try {
-        const {number} = req.body;
+        const {user_id} = req.body;
         const imageName = await uploadFile(req.files.image, "image");
 
         await User.findOneAndUpdate(
-            {number},
+            {user_id},
             {profileImage: imageName},
-            {upsert: true, new: true}
+            {upsert: true}
         );
         res.status(200).json({
             message: "Profile Photo Saved!"
@@ -75,10 +77,10 @@ const updateProfilePhoto = async (req, res) => {
 }
 
 const updatePassword = async (req, res) => {
-    const { number, password, newPassword } = req.body;
+    const { user_id, password, newPassword } = req.body;
 
     try {
-        const response = await User.changePassword(number, password, newPassword);
+        const response = await User.changePassword(user_id, password, newPassword);
         res.status(200).json({ response });
     } catch (error) {
         console.error(error.message);
@@ -88,9 +90,9 @@ const updatePassword = async (req, res) => {
 
 const addPlayerRequest = async (req, res) => {
     try {
-        const {number} = req.body;
+        const {user_id} = req.body;
 
-        const userExists = await User.findOne({number});
+        const userExists = await User.findOne({user_id});
         if (!userExists) {
             return res.status(404).json({error: "User not found"});
         }
@@ -143,8 +145,8 @@ const getPlayerRequests = async (req, res) => {
 
 const getPlayerRequestsById = async (req, res) => {
     try {
-        const {number} = req.body;
-        const requests = await playerRequest.find({number})
+        const {user_id} = req.body;
+        const requests = await playerRequest.find({user_id})
         res.status(200).json({requests})
     } catch {
         res.status(500).json({error: "Internal server error"})
@@ -153,9 +155,9 @@ const getPlayerRequestsById = async (req, res) => {
 
 const addMatchRequest = async (req, res) => {
     try {
-        const {number} = req.body;
+        const {user_id} = req.body;
 
-        const userExists = await User.findOne({number});
+        const userExists = await User.findOne({user_id});
         if (!userExists) {
             return res.status(404).json({error: "User not found"});
         }
@@ -183,7 +185,7 @@ const updateMatchRequest = async (req, res) => {
         await matchRequest.findByIdAndUpdate(
             {_id},
             {$set: req.body},
-            {upsert: true, new: false}
+            {upsert: true}
         );
         res.status(200).json({message: "Match Request Updated"})
     } catch (error) {
@@ -203,8 +205,8 @@ const getMatchRequests = async (req, res) => {
 
 const getMatchRequestsById = async (req, res) => {
     try {
-        const {number} = req.body;
-        const requests = await matchRequest.find({number})
+        const {user_id} = req.body;
+        const requests = await matchRequest.find({user_id})
         res.status(200).json({requests})
     } catch {
         res.status(500).json({error: "Internal server error"})

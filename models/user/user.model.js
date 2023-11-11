@@ -4,12 +4,11 @@ const validator = require("validator");
 
 const userSchema = new mongoose.Schema({
     user_id: {
-        type: Number,
-        unique: true,
+        type: String
     },
     name: {type: String},
     number: {
-        type: Number,
+        type: String,
         unique: true,
     },
     email: {type: String},
@@ -19,7 +18,6 @@ const userSchema = new mongoose.Schema({
     password: {type: String},
 });
 
-//Static register
 userSchema.statics.register = async function (name, number, password) {
   let currentDate = new Date().toJSON().slice(0, 10);
   const user_id = currentDate.replace(/-/g, '') + number;
@@ -40,7 +38,6 @@ userSchema.statics.register = async function (name, number, password) {
     return user_id;
 };
 
-//static login method
 userSchema.statics.login = async function (number, password) {
     const user = await this.findOne({number});
     if (!user) {
@@ -54,8 +51,8 @@ userSchema.statics.login = async function (number, password) {
     return user.user_id;
 };
 
-userSchema.statics.changePassword = async function (number, currentPassword, newPassword) {
-  const user = await this.findOne({ number });
+userSchema.statics.changePassword = async function (user_id, currentPassword, newPassword) {
+  const user = await this.findOne({ user_id });
 
   if (!user) {
     throw new Error("User not found");
