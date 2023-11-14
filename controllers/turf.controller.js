@@ -2,85 +2,86 @@ const Turf = require("../models/turf/turfOwner.model");
 const TurfProfile = require("../models/turf/turfProfile.model");
 const Announcement = require("../models/turf/turfAnnouncement.model");
 const turfExpense = require("../models/turf/turfExpense.model")
-const {createToken, uploadFile} = require("../util");
+const { createToken, uploadFile } = require("../util");
 const matchRequest = require("../models/user/matchRequest.model");
 
 const registerTurf = async (req, res) => {
     try {
         const turf_id = await Turf.register(req.body);
         const token = createToken(turf_id);
+
         res
             .status(200)
-            .json({turf_id, message: "Turf registered successfully"});
+            .json({ turf_id, token, message: "Turf registered successfully" });
     } catch (error) {
-        res.status(500).json({error: "Internal Server Error"});
+        res.status(500).json({ error: "Internal Server Error", message: error.message });
     }
 };
 
 const loginTurf = async (req, res) => {
-    const {contactNumber, password} = req.body;
+    const { contactNumber, password } = req.body;
     try {
         const turf_id = await Turf.login(contactNumber, password);
         const token = createToken(turf_id);
         res
             .status(200)
-            .json({turf_id, message: "Logged In"});
+            .json({ turf_id, message: "Logged In", token });
     } catch (error) {
-        res.status(400).json({error: error.message});
+        res.status(400).json({ error: error.message });
     }
 };
 
 const addCoverPhoto = async (req, res) => {
     try {
-        const {turf_id} = req.body;
+        const { turf_id } = req.body;
         const coverPhotoName = await uploadFile(req.files.image, "image");
 
         await Turf.findOneAndUpdate(
-            {turf_id},
-            {cover_photo: coverPhotoName},
-            {upsert: true, new: true}
+            { turf_id },
+            { cover_photo: coverPhotoName },
+            { upsert: true, new: true }
         );
         res.status(200).json({
             message: "Cover photo saved successfully"
         });
     } catch (error) {
         console.error(error);
-        res.status(500).json({error: "Internal server error"});
+        res.status(500).json({ error: "Internal server error" });
     }
 }
 
 const addTurfLogo = async (req, res) => {
     try {
-        const {turf_id} = req.body;
+        const { turf_id } = req.body;
         const turfLogoName = await uploadFile(req.files.image, "image");
 
         await Turf.findOneAndUpdate(
-            {turf_id},
-            {turf_logo: turfLogoName},
-            {upsert: true, new: true}
+            { turf_id },
+            { turf_logo: turfLogoName },
+            { upsert: true, new: true }
         );
         res.status(200).json({
             message: "Turf Logo saved successfully"
         });
     } catch (error) {
         console.error(error);
-        res.status(500).json({error: "Internal server error"});
+        res.status(500).json({ error: "Internal server error" });
     }
 }
 
 const getApprovedTurfs = async (req, res) => {
     try {
-        const profiles = await TurfProfile.find({status: "approved"})
+        const profiles = await TurfProfile.find({ status: "approved" })
         res.status(200).json(profiles)
     } catch (error) {
-        res.status(500).json({error: "Internal Server Error"})
+        res.status(500).json({ error: "Internal Server Error" })
     }
 }
 
 const addBasic = async (req, res) => {
     try {
-        const {turf_id, basic} = req.body;
-        const {location, aboutTurf, ownerName, facilities} = JSON.parse(basic);
+        const { turf_id, basic } = req.body;
+        const { location, aboutTurf, ownerName, facilities } = JSON.parse(basic);
 
         const ownerNIDFilename = await uploadFile(req.files.imagesNID, "image");
         const licenseFilename = await uploadFile(req.files.imagesLicence, "image");
@@ -96,9 +97,9 @@ const addBasic = async (req, res) => {
         };
 
         const result = await TurfProfile.findOneAndUpdate(
-            {turf_id},
+            { turf_id },
             updateObject,
-            {upsert: true, new: true}
+            { upsert: true, new: true }
         );
 
         res.json({
@@ -107,66 +108,64 @@ const addBasic = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
-        res.status(500).json({error: "Internal server error"});
+        res.status(500).json({ error: "Internal server error" });
     }
 };
 
 const getTurfData = async (req, res) => {
     try {
-        const {turf_id, requirement} = req.body;
-        const turfProfile = await TurfProfile.findOne({turf_id});
+        const { turf_id, requirement } = req.body;
+        const turfProfile = await TurfProfile.findOne({ turf_id });
 
         if (!turfProfile)
-            return res.status(404).json({error: "Turf profile not found"})
-            
-        if(!requirement)
+            return res.status(404).json({ error: "Turf profile not found" })
+
+        if (!requirement)
             return res.status(200).json(turfProfile)
-            
+
         const data = {
             information: turfProfile[requirement],
             status: turfProfile.status
-        } || {error: "Invalid requirement"}
-        res.status(200).json({data});
+        } || { error: "Invalid requirement" }
+        res.status(200).json({ data });
     } catch (error) {
         console.error(error);
-        res.status(500).json({error: "Internal server error"});
+        res.status(500).json({ error: "Internal server error" });
     }
 };
 
 const getTurfInfo = async (req, res) => {
-  const { turf_id } = req.body;
-  try {
-    const turfProfile = await TurfProfile.findOne({ turf_id });
-    const turf = await Turf.findOne({ turf_id }).select(
-      "-registration_data.password"
-    );
+    const { turf_id } = req.body;
+    try {
+        const turf = await Turf.findOne({ turf_id }).select(
+            "-registration_data.password"
+        );
+        const turfProfile = await TurfProfile.findOne({ turf_id }).select(
+            "basic.location"
+        );
 
-    if (!turfProfile || !turf) {
-      return res.status(404).json({ error: "Turf not found" });
+
+        return res.status(200).json({ turf, turfProfile });
+
+
+
+    } catch (error) {
+        console.error("Error:", error);
+        res.status(500).json({ error: "Internal server error" });
     }
-    const {
-      basic: { location },
-      status,
-    } = turfProfile;
-
-    res.status(200).json({ location, status, turf });
-  } catch (error) {
-    console.error("Error:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
 };
 
 const addGround = async (req, res) => {
     try {
-        const {turf_id, grounds} = req.body;
+        const { turf_id, grounds } = req.body;
         const groundsdata = JSON.parse(grounds);
 
         const result = await TurfProfile.findOneAndUpdate(
-            {turf_id},
+            { turf_id },
             {
                 grounds: groundsdata,
             },
-            {upsert: true, new: true}
+            { upsert: true, new: true }
         );
 
         res.json({
@@ -175,13 +174,13 @@ const addGround = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
-        res.status(500).json({error: error});
+        res.status(500).json({ error: error });
     }
 };
 
 const addAccount = async (req, res) => {
     try {
-        const {turf_id, bank, bkash, nagad} = req.body;
+        const { turf_id, bank, bkash, nagad } = req.body;
 
         const accountData = {
             accounts: {
@@ -192,9 +191,9 @@ const addAccount = async (req, res) => {
         };
 
         const updatedTurfProfile = await TurfProfile.findOneAndUpdate(
-            {turf_id},
-            {$set: accountData},
-            {upsert: true, new: true}
+            { turf_id },
+            { $set: accountData },
+            { upsert: true, new: true }
         );
 
         res.json({
@@ -203,14 +202,14 @@ const addAccount = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
-        res.status(500).json({error: "Internal server error"});
+        res.status(500).json({ error: "Internal server error" });
     }
 };
 
 const addTurfGallery = async (req, res) => {
 
     try {
-        const {turf_id} = req.body;
+        const { turf_id } = req.body;
         const image1Name = await uploadFile(req.files.image1, "image");
         const image2Name = await uploadFile(req.files.image2, "image");
         const image3Name = await uploadFile(req.files.image3, "image");
@@ -219,9 +218,9 @@ const addTurfGallery = async (req, res) => {
         const imageData = [image1Name, image2Name, image3Name, image4Name]
 
         const updatedTurfProfile = await TurfProfile.findOneAndUpdate(
-            {turf_id},
-            {turf_gallery: imageData},
-            {upsert: true, new: true}
+            { turf_id },
+            { turf_gallery: imageData },
+            { upsert: true, new: true }
         );
 
         res.json({
@@ -230,13 +229,13 @@ const addTurfGallery = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
-        res.status(500).json({error: "Internal server error"});
+        res.status(500).json({ error: "Internal server error" });
     }
 };
 
 const addFAQ = async (req, res) => {
     try {
-        const {faq, turf_id} = req.body;
+        const { faq, turf_id } = req.body;
         await TurfProfile.findOneAndUpdate(
             { turf_id },
             { status: "pending", faq: JSON.parse(faq) },
@@ -248,14 +247,18 @@ const addFAQ = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
-        res.status(500).json({error: "Internal server error"});
+        res.status(500).json({ error: "Internal server error" });
     }
 };
 
 const postAnnouncement = async (req, res) => {
     try {
-        const {turf_id, text} = req.body;
-        const imageName = await uploadFile(req.files.image, "image");
+        const { turf_id, text } = req.body;
+        let imageName = '';
+        if (req.files && req.files.image) {
+            imageName = await uploadFile(req.files.image, "image");
+
+        }
 
         const newAnnouncement = new Announcement({
             turf_id,
@@ -265,43 +268,43 @@ const postAnnouncement = async (req, res) => {
 
         await newAnnouncement.save();
 
-        res.status(201).json({message: "Announcement created successfully"});
+        res.status(201).json({ message: "Announcement created successfully" });
     } catch (error) {
         console.error(error);
         res
             .status(500)
-            .json({error: "An error occurred while creating the announcement",error});
+            .json({ error: "An error occurred while creating the announcement", error });
     }
 };
 
 const deleteAnnouncement = async (req, res) => {
     try {
-        const {_id} = req.body;
-        await Announcement.findByIdAndDelete({_id});
-        res.status(200).json({message: "Announcement Deleted"})
+        const { _id } = req.body;
+        await Announcement.findByIdAndDelete({ _id });
+        res.status(200).json({ message: "Announcement Deleted" })
     } catch (error) {
-        res.status(500).json({error: "Internal Server Error"})
+        res.status(500).json({ error: "Internal Server Error" })
     }
 }
 
 const updateAnnouncement = async (req, res) => {
     try {
-        const {_id} = req.body
+        const { _id } = req.body
         await Announcement.findByIdAndUpdate(
-            {_id},
-            {$set: req.body},
-            {upsert: true, new: false}
+            { _id },
+            { $set: req.body },
+            { upsert: true, new: false }
         );
-        res.status(200).json({message: "Announcement Updated"})
+        res.status(200).json({ message: "Announcement Updated" })
     } catch (error) {
-        res.status(500).json({error: "Internal Server Error"})
+        res.status(500).json({ error: "Internal Server Error" })
     }
 }
 
 const getAnnouncementsById = async (req, res) => {
     const { turf_id, page, perPage } = req.body;
     const pageNumber = parseInt(page) || 1;
-    const itemsPerPage = parseInt(perPage) || 20; 
+    const itemsPerPage = parseInt(perPage) || 20;
 
     try {
         const totalAnnouncements = await Announcement.countDocuments({ turf_id });
@@ -321,62 +324,62 @@ const getAnnouncementsById = async (req, res) => {
 
 const getApprovedAnnouncements = async (req, res) => {
     try {
-        const announcements = await Announcement.find({status: true});
-        res.status(200).json({announcements});
+        const announcements = await Announcement.find({ status: "approved" });
+        res.status(200).json({ announcements });
     } catch (error) {
         console.error(error);
-        res.status(500).json({error: "An error occurred while fetching announcements"});
+        res.status(500).json({ error: "An error occurred while fetching announcements" });
     }
 };
 
 const addTurfExpense = async (req, res) => {
     try {
-        const {turf_id, date, head, description, mode, amount} = req.body;
-        turfExists = await Turf.findOne({turf_id})
+        const { turf_id, date, head, description, mode, amount } = req.body;
+        turfExists = await Turf.findOne({ turf_id })
 
         if (!turfExists)
-            return res.status(400).json({error: "Turf not found"});
+            return res.status(400).json({ error: "Turf not found" });
 
         const expense = new turfExpense(req.body);
         await expense.save();
-        res.status(200).json({message: "Turf Expense upserted"});
+        res.status(200).json({ message: "Turf Expense upserted" });
     } catch (error) {
-        res.status(500).json({message: "Internal Server Error"});
+        res.status(500).json({ message: "Internal Server Error" });
     }
 };
 
 const deleteTurfExpense = async (req, res) => {
     try {
-        const {_id} = req.body;
-        await turfExpense.findByIdAndDelete({_id});
-        res.status(200).json({message: "Turf Expense Deleted"})
+        const { _id } = req.body;
+        await turfExpense.findByIdAndDelete({ _id });
+        res.status(200).json({ message: "Turf Expense Deleted" })
     } catch (error) {
-        res.status(500).json({error: "Internal Server Error"})
+        res.status(500).json({ error: "Internal Server Error" })
     }
 }
 
 const updateTurfExpense = async (req, res) => {
     try {
-        const {_id} = req.body
+        const { _id } = req.body
         await turfExpense.findByIdAndUpdate(
-            {_id},
-            {$set: req.body},
-            {upsert: true, new: false}
+            { _id },
+            { $set: req.body },
+            { upsert: true, new: false }
         );
-        res.status(200).json({message: "Turf Expense Updated"})
+        res.status(200).json({ message: "Turf Expense Updated" })
     } catch (error) {
-        res.status(500).json({error: "Internal Server Error"})
+        res.status(500).json({ error: "Internal Server Error" })
     }
 }
 
 const getTurfExpenses = async (req, res) => {
-    const {turf_id} = req.body
+    const { turf_id } = req.body
     try {
-        const results = await turfExpense.find({turf_id});
-        res.status(200).json({results});
+        const results = await turfExpense.find({ turf_id });
+        res.status(200).json({ results });
     } catch (error) {
         console.error(error);
-        res.status(500).json({error: "An error occurred while fetching expenses"});
+        res.status(500).json({ error: "An error occurred while fetching expenses" });
     }
 };
 

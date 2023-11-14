@@ -15,11 +15,12 @@ const {
     addMatchRequest,
     updateMatchRequest,
     getMatchRequests,
-    getMatchRequestsById, deleteMatchRequest, deletePlayerRequest
+    getMatchRequestsById, deleteMatchRequest, deletePlayerRequest, checkUser
 } = require("../controllers/user.controller");
 
-const {logout} = require("../util");
+const { logout } = require("../util");
 
+router.post("/checkUser", checkUser);
 router.post("/register", registerUser);
 router.post("/login", loginUser);
 router.post("/logout", logout);

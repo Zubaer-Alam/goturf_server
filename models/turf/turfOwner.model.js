@@ -41,11 +41,12 @@ const turfSchema = new mongoose.Schema({
   },
 });
 
-//Static signup
 turfSchema.statics.register = async function (regData) {
   let currentDate = new Date().toJSON().slice(0, 10);
-  const turf_id = currentDate.replace(/-/g, '') + regData.contactNumber;;
-  const number = regData.contactNumber;
+  let number = regData.contactNumber;
+
+  number = number.replace(/^\+88/, '');
+
   const existingTurf = await this.findOne({ number });
 
   if (existingTurf) {
@@ -55,30 +56,34 @@ turfSchema.statics.register = async function (regData) {
   if (!validator.isMobilePhone(number, "bn-BD")) {
     throw Error("Invalid Number");
   }
+
   if (!validator.isStrongPassword(regData.password)) {
     throw Error("Weak Password");
-  }
-  if (existingTurf) {
-    throw Error("Turf exists");
   }
 
   const salt = await bcrypt.genSalt(10);
   regData.password = await bcrypt.hash(regData.password, salt);
 
+  regData.contactNumber = number;
+
+  const turf_id = currentDate.replace(/-/g, '') + number;
+
   await this.create({
     turf_id,
     registration_data: regData,
   });
+
   return turf_id;
 };
 
-// Static login
-turfSchema.statics.login = async function (contactNumber, password) {
-  console.log(contactNumber, password);
+turfSchema.statics.login = async function (number, password) {
+  
+  number = number.replace(/^\+88/, '');
+  
   const turf = await this.findOne({
-    "registration_data.contactNumber": contactNumber,
+    "registration_data.contactNumber": number,
   });
-  console.log(turf);
+  
   if (!turf) {
     throw Error("Incorrect Number");
   }

@@ -21,7 +21,8 @@ const {
   addTurfExpense,
   deleteTurfExpense,
   updateTurfExpense,
-  getTurfExpenses
+  getTurfExpenses,
+  getApprovedAnnouncements
 } = require("../controllers/turf.controller");
 
 const { logout } = require("../util");
@@ -46,6 +47,7 @@ router.post("/announcement", postAnnouncement);
 router.post("/deleteAnnouncement", deleteAnnouncement);
 router.post("/updateAnnouncement", updateAnnouncement);
 router.post("/getAnnouncementsById", getAnnouncementsById);
+router.post("/getApprovedAnnouncements", getApprovedAnnouncements);
 
 router.post("/addTurfExpense", addTurfExpense);
 router.post("/deleteTurfExpense",deleteTurfExpense);
