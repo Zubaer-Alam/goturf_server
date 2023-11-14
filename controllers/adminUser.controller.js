@@ -68,10 +68,10 @@ const getAdminUsers = async (req, res) => {
     }
 };
 
-const getAllTurfs = async (req, res) => {
+const getAllTurfProfiles = async (req, res) => {
     try {
-        const users = await Turf.find();
-        res.status(200).json(users);
+        const profiles = await TurfProfile.find();
+        res.status(200).json(profiles);
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: "Internal server error" });
@@ -112,5 +112,6 @@ module.exports = {
     getAdminProfile,
     getMatchRequests,
     getAdminUsers,
+    getAllTurfProfiles,
     getAllUsers
 };

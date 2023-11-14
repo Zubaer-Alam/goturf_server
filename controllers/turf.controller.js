@@ -134,6 +134,10 @@ const getTurfData = async (req, res) => {
     }
 };
 
+const getTurfs = req,res => {
+    
+}
+
 const getTurfInfo = async (req, res) => {
     const { turf_id } = req.body;
     try {
