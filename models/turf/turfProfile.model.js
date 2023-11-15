@@ -4,6 +4,7 @@ const turfProfileSchema = new mongoose.Schema({
     turf_id: { type: String, required: true, unique: true },
 
     status: { type: String, default: "draft" },
+    isFeatured: { type: Boolean, default: false },
 
     basic: {
         about: { type: String },

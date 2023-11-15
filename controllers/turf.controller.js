@@ -5,7 +5,8 @@ const turfExpense = require("../models/turf/turfExpense.model")
 const { createToken, uploadFile } = require("../util");
 const matchRequest = require("../models/user/matchRequest.model");
 const draftTurfProfileModel = require("../models/turf/draftTurfProfile.model");
-const jwt = require("jsonwebtoken")
+const jwt = require("jsonwebtoken");
+const { findById } = require("../models/tournament/match.model");
 
 
 const registerTurf = async (req, res) => {
@@ -195,6 +196,55 @@ const getApprovedTurfs = async (req, res) => {
         res.status(200).json(result);
     } catch (error) {
         res.status(500).json({ error: "Internal Server Error" });
+    }
+};
+
+const getFeaturedTurfs = async (req, res) => {
+    try {
+        const pipeline = [
+            {
+                $lookup: {
+                    from: "turfprofiles",
+                    localField: "turf_id",
+                    foreignField: "turf_id",
+                    as: "profile"
+                }
+            },
+            { $unwind: "$profile" },
+            { $match: { "profile.isFeatured": true } }
+        ];
+
+        pipeline.push({
+            $project: {
+                "profile": 0,
+                "registration_data.password": 0,
+            }
+        });
+
+        const result = await Turf.aggregate(pipeline);
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(500).json({ error: "Internal Server Error" });
+    }
+};
+
+const featureTurf = async (req, res) => {
+    try {
+        const { _id } = req.body;
+
+        const turfProfile = await TurfProfile.findByIdAndUpdate(
+            _id,
+            { isFeatured: true },
+            { new: true }
+        );
+
+        if (turfProfile) {
+            res.status(200).json({ message: "Turf profile updated to featured successfully" });
+        } else {
+            res.status(404).json({ error: "Turf profile not found" });
+        }
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error", message: error.message });
     }
 };
 
@@ -589,6 +639,8 @@ module.exports = {
     getTurfById,
     getTurfAllInformationById,
     getApprovedTurfs,
+    getFeaturedTurfs,
+    featureTurf,
     addBasic,
     getTurfInfo,
     getTurfData,

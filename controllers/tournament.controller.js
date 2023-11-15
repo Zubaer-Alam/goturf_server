@@ -1,6 +1,8 @@
 const Tournament = require("../models/tournament/tournament.model");
 const Registration = require("../models/tournament/registration.model");
-const validator = require("validator")
+const Match = require("../models/tournament/match.model");
+
+const validator = require("validator");
 const { uploadFile } = require("../util");
 
 const createTournament = async (req, res) => {
@@ -154,9 +156,53 @@ const registerTeam = async (req, res) => {
     }
 };
 
+const upsertMatch = async (req, res) => {
+    const {
+        tournament_id,
+        team_left,
+        team_right,
+        score_left,
+        score_right,
+        segment,
+        date,
+        time
+    } = req.body;
+
+    try {
+        const query = { tournament_id };
+        const update = {
+            tournament_id,
+            segment,
+            date,
+            time,
+            team: {
+                left: team_left,
+                right: team_right
+            },
+            score: {
+                left: score_left,
+                right: score_right
+            }
+        };
+
+        const options = {
+            upsert: true,
+            new: true,
+            setDefaultsOnInsert: true 
+        };
+
+        const newMatch = await Match.findOneAndUpdate(query, update, options);
+
+        res.status(201).json({ message: 'Match added successfully', match: newMatch });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to add match', message: error.message });
+    }
+};
+
 module.exports = {
     createTournament,
     getApprovedTournaments,
     getApprovedTournamentsById,
-    getTournamentsByUserId
+    getTournamentsByUserId,
+    upsertMatch
 };

@@ -4,7 +4,7 @@ const router = express.Router();
 const {
   registerTurf, loginTurf,
   addCoverPhoto, addTurfLogo,
-  getApprovedTurfs,
+  getApprovedTurfs, getFeaturedTurfs, featureTurf,
   getTurfById, getAllTurfs, getTurfInfo, getTurfData,
   addBasic, addGround, addAccount, addFAQ,
   postAnnouncement, deleteAnnouncement, updateAnnouncement, getAnnouncementsById, getApprovedAnnouncements,
@@ -26,6 +26,8 @@ router.post("/getTurfById", getTurfById);
 router.post("/getTurfAllInformationById", getTurfAllInformationById);
 router.post("/getAllTurfs", getAllTurfs);
 router.post("/getApprovedTurfs", getApprovedTurfs);
+router.post("/getFeaturedTurfs", getFeaturedTurfs);
+router.post("/featureTurf", featureTurf);
 router.post("/getTurfInfo", getTurfInfo);
 router.post("/addBasicInfo", addBasic);
 router.post("/getTurfData", getTurfData);
