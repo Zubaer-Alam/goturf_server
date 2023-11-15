@@ -77,6 +77,7 @@ const getTurfById = async (req, res) => {
         if (!turfProfile) {
             return res.status(200).json({ turf })
         }
+
         res.status(200).json({ turf, turfProfile })
     } catch (error) {
         res.status(500).json({ error: "Internal Server Error" })
