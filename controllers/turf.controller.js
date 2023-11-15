@@ -69,14 +69,41 @@ const addTurfLogo = async (req, res) => {
     }
 }
 
-const getApprovedTurfs = async (req, res) => {
+const getTurfById = async (req, res) => {
+    const { turf_id } = req.body
     try {
-        const profiles = await TurfProfile.find({ status: "approved" })
-        res.status(200).json(profiles)
+        const turf = await Turf.findOne({ turf_id }).select("-registration_data.password")
+        const turfProfile = await TurfProfile.findOne({ turf_id }).select("-accounts -basic.owner_name -basic.owner_nid -basic.license")
+        if (!turfProfile) {
+            return res.status(200).json({ turf })
+        }
+        res.status(200).json({ turf, turfProfile })
     } catch (error) {
         res.status(500).json({ error: "Internal Server Error" })
     }
 }
+
+const getAllTurfs = async (req, res) => {
+    try {
+        const turfs = await Turf.find().select("-registration_data.password")
+        res.status(200).json({ turfs })
+    } catch (error) {
+        res.status(500).json({ message: "Server e shomossha" })
+    }
+}
+
+const getApprovedTurfs = async (req, res) => {
+
+    try {
+
+        const turfs = await Turf.find().select("-registration_data.password")
+
+        res.status(200).json(turfs);
+    } catch (error) {
+        res.status(500).json({ error: "Internal Server Error" });
+    }
+};
+
 
 const addBasic = async (req, res) => {
     try {
@@ -134,10 +161,6 @@ const getTurfData = async (req, res) => {
     }
 };
 
-const getTurfs = req,res => {
-    
-}
-
 const getTurfInfo = async (req, res) => {
     const { turf_id } = req.body;
     try {
@@ -147,12 +170,7 @@ const getTurfInfo = async (req, res) => {
         const turfProfile = await TurfProfile.findOne({ turf_id }).select(
             "basic.location"
         );
-
-
         return res.status(200).json({ turf, turfProfile });
-
-
-
     } catch (error) {
         console.error("Error:", error);
         res.status(500).json({ error: "Internal server error" });
@@ -210,32 +228,32 @@ const addAccount = async (req, res) => {
     }
 };
 
-const addTurfGallery = async (req, res) => {
+// const addTurfGallery = async (req, res) => {
 
-    try {
-        const { turf_id } = req.body;
-        const image1Name = await uploadFile(req.files.image1, "image");
-        const image2Name = await uploadFile(req.files.image2, "image");
-        const image3Name = await uploadFile(req.files.image3, "image");
-        const image4Name = await uploadFile(req.files.image4, "image");
+//     try {
+//         const { turf_id } = req.body;
+//         const image1Name = await uploadFile(req.files.image1, "image");
+//         const image2Name = await uploadFile(req.files.image2, "image");
+//         const image3Name = await uploadFile(req.files.image3, "image");
+//         const image4Name = await uploadFile(req.files.image4, "image");
 
-        const imageData = [image1Name, image2Name, image3Name, image4Name]
+//         const imageData = [image1Name, image2Name, image3Name, image4Name]
 
-        const updatedTurfProfile = await TurfProfile.findOneAndUpdate(
-            { turf_id },
-            { turf_gallery: imageData },
-            { upsert: true, new: true }
-        );
+//         const updatedTurfProfile = await TurfProfile.findOneAndUpdate(
+//             { turf_id },
+//             { turf_gallery: imageData },
+//             { upsert: true, new: true }
+//         );
 
-        res.json({
-            message: "Gallary images saved successfully",
-            updatedTurfProfile,
-        });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: "Internal server error" });
-    }
-};
+//         res.json({
+//             message: "Gallary images saved successfully",
+//             updatedTurfProfile,
+//         });
+//     } catch (error) {
+//         console.error(error);
+//         res.status(500).json({ error: "Internal server error" });
+//     }
+// };
 
 const addFAQ = async (req, res) => {
     try {
@@ -327,14 +345,54 @@ const getAnnouncementsById = async (req, res) => {
 };
 
 const getApprovedAnnouncements = async (req, res) => {
+    const { page, perPage } = req.body;
+    const pageNumber = parseInt(page) || 1;
+    const itemsPerPage = parseInt(perPage) || 9999999;
+
     try {
-        const announcements = await Announcement.find({ status: "approved" });
-        res.status(200).json({ announcements });
+        const totalAnnouncements = await Announcement.countDocuments();
+        const totalPages = Math.ceil(totalAnnouncements / itemsPerPage);
+
+        const announcements = await Announcement.aggregate([
+            {
+                $match: {
+                    status: "approved"
+                }
+            },
+            {
+                $lookup: {
+                    from: "turves",
+                    localField: "turf_id",
+                    foreignField: "turf_id",
+                    as: "turfData"
+                }
+            },
+            {
+                $unwind: "$turfData"
+            },
+            {
+                $project: {
+                    "text": 1,
+                    "status": 1,
+                    "image": 1,
+                    "createdAt": 1,
+                    "turf_logo": "$turfData.turf_logo",
+                    "turfName": "$turfData.registration_data.turfName"
+                }
+            }
+        ])
+            .sort({ createdAt: -1 })
+            .skip((pageNumber - 1) * itemsPerPage)
+            .limit(itemsPerPage);
+
+
+        res.status(200).json({ announcements, totalPages, currentPage: pageNumber });
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: "An error occurred while fetching announcements" });
     }
 };
+
 
 const addTurfExpense = async (req, res) => {
     try {
@@ -350,6 +408,7 @@ const addTurfExpense = async (req, res) => {
     } catch (error) {
         res.status(500).json({ message: "Internal Server Error" });
     }
+
 };
 
 const deleteTurfExpense = async (req, res) => {
@@ -392,13 +451,14 @@ module.exports = {
     loginTurf,
     addCoverPhoto,
     addTurfLogo,
+    getAllTurfs,
+    getTurfById,
     getApprovedTurfs,
     addBasic,
     getTurfInfo,
     getTurfData,
     addGround,
     addAccount,
-    addTurfGallery,
     addFAQ,
     postAnnouncement,
     deleteAnnouncement,

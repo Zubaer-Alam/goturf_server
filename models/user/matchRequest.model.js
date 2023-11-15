@@ -1,6 +1,7 @@
 const mongoose = require("mongoose")
 
 const matchReqSchema = mongoose.Schema({
+    user_id:{type:String},
     sportsType: {type: String},
     teamName: {type: String},
     format: {type: String},

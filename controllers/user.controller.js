@@ -9,7 +9,7 @@ const loginUser = async (req, res) => {
     try {
         const user_id = await User.login(number, password);
         const token = await createToken(number);
-    
+
         res
             .cookie("jwt", token)
             .status(200)

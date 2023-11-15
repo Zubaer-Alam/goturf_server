@@ -8,7 +8,14 @@ const {
     getMatchRequests,
     getAdminUsers,
     getAllTurfProfiles,
+    getAllTurfProfiles2,
+    getTurfInfoById,
+    updateTurfStatusById,
+    getAllAnnouncements,
+    getAnnouncementInfoById,
+    updateAnnStatusById,
     getAllUsers,
+    getUserInfoById
 } = require("../controllers/adminUser.controller");
 
 const { logout } = require("../util");
@@ -20,7 +27,16 @@ router.post("/login", loginAdminUser);
 router.post("/logout", logout);
 router.post("/getAdminUsers", getAdminUsers);
 router.post("/getAllTurfProfiles", getAllTurfProfiles);
+router.post("/getAllTurfProfiles2", getAllTurfProfiles2);
+router.post("/getTurfInfoById", getTurfInfoById);
+router.post("/updateTurfStatusById", updateTurfStatusById);
+
+router.post("/getAllAnnouncements", getAllAnnouncements);
+router.post("/getAnnouncementInfoById", getAnnouncementInfoById);
+router.post("/updateAnnStatusById", updateAnnStatusById);
+
 router.post("/getAllUsers", getAllUsers);
+router.post("/getUserInfoById", getUserInfoById);
 
 router.post("/checkAuth", getAdminProfile);
 router.post("/getMatchReqs", getMatchRequests);

@@ -68,6 +68,79 @@ const getAdminUsers = async (req, res) => {
     }
 };
 
+const getAllTurfProfiles2 = async (req, res) => {
+
+    const { page, perPage, data_view } = req.body;
+    const pageNumber = parseInt(page) || 1;
+    const itemsPerPage = parseInt(perPage) || 9999999;
+
+    try {
+        const totalAnnouncements = await Turf.countDocuments();
+        const totalPages = Math.ceil(totalAnnouncements / itemsPerPage);
+
+        if (data_view === "all") {
+            const announcements = await Turf.aggregate([
+                {
+                    $lookup: {
+                        from: "turfprofiles",
+                        localField: "turf_id",
+                        foreignField: "turf_id",
+                        as: "turfProfileData"
+                    }
+                },
+                {
+                    $unwind: "$turfProfileData"
+                }
+            ])
+                .sort({ createdAt: -1 })
+                .skip((pageNumber - 1) * itemsPerPage)
+                .limit(itemsPerPage);
+
+            res.status(200).json({ announcements, totalPages, currentPage: pageNumber });
+        } else {
+            const announcements = await Turf.aggregate([
+                {
+                    $lookup: {
+                        from: "turfprofiles",
+                        localField: "turf_id",
+                        foreignField: "turf_id",
+                        as: "turfProfileData"
+                    }
+                },
+                {
+                    $unwind: "$turfProfileData"
+                },
+                {
+                    $project: {
+                        // local collection (from)
+                        "registration_data": 1,
+                        // "status": 1,
+                        // foreign collection (to)
+                        "turf_id": "$turfProfileData.turf_id",
+                        "basic": "$turfProfileData.basic",
+                        "status": "$turfProfileData.status",
+                        // "contactNumber": "$turfProfileData.registration_data.contactNumber",
+                        // "division": "$turfProfileData.registration_data.division",
+                        // "district": "$turfProfileData.registration_data.district",
+                        // "address": "$turfProfileData.registration_data.address",
+                    }
+                }
+            ])
+                .sort({ createdAt: -1 })
+                .skip((pageNumber - 1) * itemsPerPage)
+                .limit(itemsPerPage);
+
+            res.status(200).json({ announcements, totalPages, currentPage: pageNumber });
+        }
+
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "An error occurred while fetching announcements" });
+    }
+};
+
+
 const getAllTurfProfiles = async (req, res) => {
     try {
         const profiles = await TurfProfile.find();
@@ -77,15 +150,69 @@ const getAllTurfProfiles = async (req, res) => {
         res.status(500).json({ error: "Internal server error" });
     }
 };
+
+const getTurfInfoById = async (req, res) => {
+    try {
+        const { turf_id } = req.body;
+        const profile = await TurfProfile.findOne({ turf_id });
+        res.status(200).json(profile);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Internal server error" });
+    }
+}
+
+const updateTurfStatusById = async (req, res) => {
+    try {
+        const { turf_id, status } = req.body;
+        const updatedTurf = await TurfProfile.findOneAndUpdate(
+            { turf_id },
+            { status },
+            { upsert: false, new: true }
+        );
+        res.status(200).json({ message: "Turf profile updated successfully", status: updatedTurf.status });
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error", msg: error });
+    }
+};
+
+
 const getAllAnnouncements = async (req, res) => {
     try {
-        const users = await Announcement.find();
-        res.status(200).json(users);
+        const announcements = await Announcement.find();
+        res.status(200).json(announcements);
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: "Internal server error" });
     }
 };
+
+const getAnnouncementInfoById = async (req, res) => {
+    try {
+        const { id } = req.body;
+        const profile = await Announcement.findOne({ _id: id });
+        res.status(200).json(profile);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Internal server error" });
+    }
+}
+
+const updateAnnStatusById = async (req, res) => {
+    try {
+        const { _id, status } = req.body;
+        const updatedAnnouncement = await Announcement.findByIdAndUpdate(
+            { _id },
+            { status },
+            { upsert: false, new: true }
+        );
+        res.status(200).json({ message: "Annoucement status updated successfully", status: updatedAnnouncement.status });
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error", msg: error });
+    }
+};
+
+
 const getAllUsers = async (req, res) => {
     try {
         const users = await user.find();
@@ -95,6 +222,19 @@ const getAllUsers = async (req, res) => {
         res.status(500).json({ error: "Internal server error" });
     }
 };
+
+
+const getUserInfoById = async (req, res) => {
+    try {
+        const { turf_id } = req.body;
+        const profile = await user.findOne({ turf_id });
+        res.status(200).json(profile);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Internal server error" });
+    }
+}
+
 // const getAllTurfWallet = async (req, res) => {
 //     try {
 //         const users = await user.find();
@@ -113,5 +253,12 @@ module.exports = {
     getMatchRequests,
     getAdminUsers,
     getAllTurfProfiles,
-    getAllUsers
+    getAllTurfProfiles2,
+    getTurfInfoById,
+    updateTurfStatusById,
+    getAllAnnouncements,
+    getAnnouncementInfoById,
+    updateAnnStatusById,
+    getAllUsers,
+    getUserInfoById
 };

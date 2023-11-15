@@ -7,7 +7,7 @@ const turfProfileSchema = new mongoose.Schema({
 
     basic: {
         about: {type: String},
-        location: {type: String},
+        // location: {type: String},
         owner_name: {type: String},
         owner_nid: {type: String},
         license: {type: String},
@@ -33,13 +33,13 @@ const turfProfileSchema = new mongoose.Schema({
         },
     ],
 
-    turf_gallery: {
-        type: [String],
-        validate: {
-            validator: (array) => array.length <= 4,
-            message: "Max 4 images",
-        },
-    },
+    // turf_gallery: {
+    //     type: [String],
+    //     validate: {
+    //         validator: (array) => array.length <= 4,
+    //         message: "Max 4 images",
+    //     },
+    // },
 
     accounts: {
         bank: {

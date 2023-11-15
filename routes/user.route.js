@@ -15,7 +15,10 @@ const {
     addMatchRequest,
     updateMatchRequest,
     getMatchRequests,
-    getMatchRequestsById, deleteMatchRequest, deletePlayerRequest, checkUser
+    getMatchRequestsById, 
+    deleteMatchRequest, 
+    deletePlayerRequest, 
+    checkUser
 } = require("../controllers/user.controller");
 
 const { logout } = require("../util");
