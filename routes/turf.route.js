@@ -8,7 +8,7 @@ const {
   getTurfById, getAllTurfs, getTurfInfo, getTurfData,
   addBasic, addGround, addAccount, addFAQ,
   postAnnouncement, deleteAnnouncement, updateAnnouncement, getAnnouncementsById, getApprovedAnnouncements,
-  addTurfExpense, deleteTurfExpense, updateTurfExpense, getTurfExpenses
+  addTurfExpense, deleteTurfExpense, updateTurfExpense, getTurfExpenses, getTurfAllInformationById, getApprovedAnnouncementsById
 } = require("../controllers/turf.controller");
 
 const { logout } = require("../util");
@@ -21,6 +21,7 @@ router.post("/addCoverPhoto", addCoverPhoto);
 router.post("/addTurfLogo", addTurfLogo);
 
 router.post("/getTurfById", getTurfById);
+router.post("/getTurfAllInformationById", getTurfAllInformationById);
 router.post("/getAllTurfs", getAllTurfs);
 router.post("/getApprovedTurfs", getApprovedTurfs);
 router.post("/getTurfInfo", getTurfInfo);
@@ -34,6 +35,7 @@ router.post("/announcement", postAnnouncement);
 router.post("/deleteAnnouncement", deleteAnnouncement);
 router.post("/updateAnnouncement", updateAnnouncement);
 router.post("/getAnnouncementsById", getAnnouncementsById);
+router.post("/getApprovedAnnouncementsById", getApprovedAnnouncementsById);
 router.post("/getApprovedAnnouncements", getApprovedAnnouncements);
 
 router.post("/addTurfExpense", addTurfExpense);

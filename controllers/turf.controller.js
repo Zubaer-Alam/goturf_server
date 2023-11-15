@@ -83,6 +83,20 @@ const getTurfById = async (req, res) => {
         res.status(500).json({ error: "Internal Server Error" })
     }
 }
+const getTurfAllInformationById = async (req, res) => {
+    const { turf_id } = req.body
+    try {
+        const turf = await Turf.findOne({ turf_id }).select("-registration_data.password")
+        const turfProfile = await TurfProfile.findOne({ turf_id, status: 'approved' })
+        if (!turfProfile) {
+            return res.status(200).json({ turf })
+        }
+
+        res.status(200).json({ turf, turfProfile })
+    } catch (error) {
+        res.status(500).json({ error: "Internal Server Error" })
+    }
+}
 
 const getAllTurfs = async (req, res) => {
     try {
@@ -93,17 +107,100 @@ const getAllTurfs = async (req, res) => {
     }
 }
 
+// const getApprovedTurfs = async (req, res) => {
+//     const { turfName, location, category, minPrice, MaxPrice } = req.body
+//     try {
+
+//         const turfs = await Turf.find().select("-registration_data.password")
+
+//         res.status(200).json(turfs);
+//     } catch (error) {
+//         res.status(500).json({ error: "Internal Server Error" });
+//     }
+// };
+
 const getApprovedTurfs = async (req, res) => {
+    const { turfName, location, category, minPrice, maxPrice } = req.body;
 
     try {
+        const pipeline = [
+            {
+                $lookup: {
+                    from: "turfprofiles",
+                    localField: "turf_id",
+                    foreignField: "turf_id",
+                    as: "profile"
+                }
+            },
+            {
+                $unwind: "$profile"
+            },
+            {
+                $match: { "profile.status": "approved" }
+            }
+        ];
 
-        const turfs = await Turf.find().select("-registration_data.password")
+        if (turfName) {
+            pipeline.unshift({
+                $match: { "registration_data.turfName": { $regex: new RegExp(turfName, "i") } }
+            });
+        }
 
-        res.status(200).json(turfs);
+        if (location) {
+            pipeline.unshift({
+                $match: { "registration_data.address": { $regex: new RegExp(location, "i") } }
+            });
+        }
+
+        if (category) {
+            pipeline.push({
+                $match: {
+                    "profile.grounds": {
+                        $elemMatch: {
+                            "sportsType": category
+                        }
+                    }
+                }
+            });
+        }
+
+
+
+
+        if (minPrice && maxPrice) {
+            pipeline.push({
+                $match: {
+                    "profile.grounds": {
+                        $elemMatch: {
+                            $or: [
+                                { "groundConfig.DayPrice": { $gte: minPrice, $lte: maxPrice } },
+                                { "groundConfig.NightPrice": { $gte: minPrice, $lte: maxPrice } },
+                                { "groundConfig.EveningPrice": { $gte: minPrice, $lte: maxPrice } }
+                            ]
+                        }
+                    }
+                }
+            });
+        }
+
+        pipeline.push({
+            $project: {
+                "profile": 0,
+                "registration_data.password": 0,
+            }
+        });
+
+
+
+        const result = await Turf.aggregate(pipeline);
+
+        res.status(200).json(result);
     } catch (error) {
         res.status(500).json({ error: "Internal Server Error" });
     }
 };
+
+
 
 
 const addBasic = async (req, res) => {
@@ -345,6 +442,27 @@ const getAnnouncementsById = async (req, res) => {
     }
 };
 
+const getApprovedAnnouncementsById = async (req, res) => {
+    const { turf_id, page, perPage } = req.body;
+    const pageNumber = parseInt(page) || 1;
+    const itemsPerPage = parseInt(perPage) || 20;
+
+    try {
+        const totalAnnouncements = await Announcement.countDocuments({ turf_id, status: 'approved' });
+        const totalPages = Math.ceil(totalAnnouncements / itemsPerPage);
+
+        const announcements = await Announcement.find({ turf_id, status: 'approved' })
+            .sort({ createdAt: -1 })
+            .skip((pageNumber - 1) * itemsPerPage)
+            .limit(itemsPerPage);
+
+        res.status(200).json({ announcements, totalPages, currentPage: pageNumber });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "An error occurred while fetching announcements" });
+    }
+};
+
 const getApprovedAnnouncements = async (req, res) => {
     const { page, perPage } = req.body;
     const pageNumber = parseInt(page) || 1;
@@ -454,6 +572,7 @@ module.exports = {
     addTurfLogo,
     getAllTurfs,
     getTurfById,
+    getTurfAllInformationById,
     getApprovedTurfs,
     addBasic,
     getTurfInfo,
@@ -465,6 +584,7 @@ module.exports = {
     deleteAnnouncement,
     updateAnnouncement,
     getApprovedAnnouncements,
+    getApprovedAnnouncementsById,
     getAnnouncementsById,
     addTurfExpense,
     deleteTurfExpense,

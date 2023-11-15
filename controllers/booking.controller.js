@@ -47,6 +47,82 @@ const getFormData = async (req, res) => {
 };
 
 const createBooking = async (req, res) => {
+  try {
+    const { turf_id, customerName, customerMobile, groundId, sportsType, bookingDate, slotType, slotPrice, slotID, payable } = req.body;
+
+    const existingBooking = await booking.findOne({
+      turf_id,
+      bookingDate,
+      slotID: JSON.parse(slotID)
+    });
+
+    if (existingBooking) {
+      return res.status(400).json({
+        message: "Booking already exists for the specified turf, date, and slots",
+        ok: false,
+      });
+    }
+
+    const BookingObject = {
+      turf_id,
+      customerName,
+      customerMobile,
+      groundId,
+      sportsType,
+      bookingDate,
+      slotType,
+      slotPrice,
+      slotID: JSON.parse(slotID),
+      payable: JSON.parse(payable)
+    };
+
+    const result = await booking.create(BookingObject);
+
+    res.json({
+      message: "Booking successfully created",
+      ok: true,
+    });
+  } catch (error) {
+    console.error("Error creating booking:", error);
+    res.status(500).json({
+      message: "Error creating booking",
+      error: error.message,
+    });
+  }
 };
 
-module.exports = { getFormData, createBooking };
+
+const bookedSlotList = async (req, res) => {
+  try {
+    const { turf_id, groundId, bookingDate } = req.body;
+
+
+
+    const bookedSlots = await booking.find({
+      turf_id,
+      groundId,
+      bookingDate,
+    },
+      'slotID'
+    );
+
+    res.json({
+      message: "Booked slots retrieved successfully",
+      bookedSlots,
+      ok: true,
+    });
+  } catch (error) {
+    console.error("Error creating booking:", error);
+    res.status(500).json({
+      message: "Error creating booking",
+      error: error.message,
+    });
+  }
+};
+
+
+
+
+
+
+module.exports = { getFormData, createBooking, bookedSlotList };
