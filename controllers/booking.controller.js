@@ -48,12 +48,13 @@ const getFormData = async (req, res) => {
 
 const createBooking = async (req, res) => {
   try {
-    const { turf_id, customerName, customerMobile, groundId, sportsType, bookingDate, slotType, slotPrice, slotID, payable } = req.body;
+    const { turf_id, customerName, customerMobile, groundId, groundName, sportsType, bookingDate, slotType, slotPrice, slots, payable, bookingMethod } = req.body;
 
     const existingBooking = await booking.findOne({
       turf_id,
       bookingDate,
-      slotID: JSON.parse(slotID)
+      // slotID: JSON.parse(slotID)
+      slots: JSON.parse(slots)
     });
 
     if (existingBooking) {
@@ -68,12 +69,14 @@ const createBooking = async (req, res) => {
       customerName,
       customerMobile,
       groundId,
+      groundName,
       sportsType,
       bookingDate,
       slotType,
       slotPrice,
-      slotID: JSON.parse(slotID),
-      payable: JSON.parse(payable)
+      slots: JSON.parse(slots),
+      payable: JSON.parse(payable),
+      bookingMethod
     };
 
     const result = await booking.create(BookingObject);
@@ -103,7 +106,7 @@ const bookedSlotList = async (req, res) => {
       groundId,
       bookingDate,
     },
-      'slotID'
+      'slots'
     );
 
     res.json({
@@ -121,8 +124,37 @@ const bookedSlotList = async (req, res) => {
 };
 
 
+const getAllTurfBookingById = async (req, res) => {
+  try {
+    const { turf_id, groundId, bookingDate, slotType } = req.body;
+
+
+
+    const allTurfBooking = await booking.find({
+      turf_id,
+      groundId,
+      bookingDate,
+      slotType
+    });
+
+
+
+    res.json({
+      message: "Booked slots retrieved successfully",
+      allTurfBooking,
+      ok: true,
+    });
+  } catch (error) {
+    console.error("Error creating booking:", error);
+    res.status(500).json({
+      message: "Error creating booking",
+      error: error.message,
+    });
+  }
+};
 
 
 
 
-module.exports = { getFormData, createBooking, bookedSlotList };
+
+module.exports = { getFormData, createBooking, bookedSlotList, getAllTurfBookingById };

@@ -107,17 +107,6 @@ const getAllTurfs = async (req, res) => {
     }
 }
 
-// const getApprovedTurfs = async (req, res) => {
-//     const { turfName, location, category, minPrice, MaxPrice } = req.body
-//     try {
-
-//         const turfs = await Turf.find().select("-registration_data.password")
-
-//         res.status(200).json(turfs);
-//     } catch (error) {
-//         res.status(500).json({ error: "Internal Server Error" });
-//     }
-// };
 
 const getApprovedTurfs = async (req, res) => {
     const { turfName, location, category, minPrice, maxPrice } = req.body;
@@ -164,9 +153,6 @@ const getApprovedTurfs = async (req, res) => {
             });
         }
 
-
-
-
         if (minPrice && maxPrice) {
             pipeline.push({
                 $match: {
@@ -190,10 +176,7 @@ const getApprovedTurfs = async (req, res) => {
             }
         });
 
-
-
         const result = await Turf.aggregate(pipeline);
-
         res.status(200).json(result);
     } catch (error) {
         res.status(500).json({ error: "Internal Server Error" });
@@ -202,18 +185,16 @@ const getApprovedTurfs = async (req, res) => {
 
 
 
-
 const addBasic = async (req, res) => {
     try {
-        const { turf_id, basic } = req.body;
-        const { location, aboutTurf, ownerName, facilities } = JSON.parse(basic);
+        const { turf_id, basic, status } = req.body;
+        const { aboutTurf, ownerName, facilities } = JSON.parse(basic);
 
         const ownerNIDFilename = await uploadFile(req.files.imagesNID, "image");
         const licenseFilename = await uploadFile(req.files.imagesLicence, "image");
 
         const updateObject = {
-            status: "draft",
-            "basic.location": location,
+            status,
             "basic.about": aboutTurf,
             "basic.owner_name": ownerName,
             "basic.owner_nid": ownerNIDFilename,
@@ -266,7 +247,7 @@ const getTurfInfo = async (req, res) => {
             "-registration_data.password"
         );
         const turfProfile = await TurfProfile.findOne({ turf_id }).select(
-            "basic.location"
+            "status"
         );
         return res.status(200).json({ turf, turfProfile });
     } catch (error) {
@@ -277,12 +258,13 @@ const getTurfInfo = async (req, res) => {
 
 const addGround = async (req, res) => {
     try {
-        const { turf_id, grounds } = req.body;
+        const { turf_id, grounds, status } = req.body;
         const groundsdata = JSON.parse(grounds);
 
         const result = await TurfProfile.findOneAndUpdate(
             { turf_id },
             {
+                status,
                 grounds: groundsdata,
             },
             { upsert: true, new: true }
@@ -300,7 +282,7 @@ const addGround = async (req, res) => {
 
 const addAccount = async (req, res) => {
     try {
-        const { turf_id, bank, bkash, nagad } = req.body;
+        const { turf_id, bank, bkash, nagad, status } = req.body;
 
         const accountData = {
             accounts: {
@@ -312,7 +294,7 @@ const addAccount = async (req, res) => {
 
         const updatedTurfProfile = await TurfProfile.findOneAndUpdate(
             { turf_id },
-            { $set: accountData },
+            { $set: { status, accountData } },
             { upsert: true, new: true }
         );
 
