@@ -7,6 +7,7 @@ const TurfProfile = require("../models/turf/turfProfile.model");
 const Announcement = require("../models/turf/turfAnnouncement.model");
 const turfExpense = require("../models/turf/turfExpense.model")
 const { createToken, uploadFile } = require("../util");
+const draftTurfProfileModel = require("../models/turf/draftTurfProfile.model");
 
 
 const loginAdminUser = async (req, res) => {
@@ -75,14 +76,14 @@ const getAllTurfProfiles2 = async (req, res) => {
     const itemsPerPage = parseInt(perPage) || 9999999;
 
     try {
-        const totalAnnouncements = await Turf.countDocuments();
-        const totalPages = Math.ceil(totalAnnouncements / itemsPerPage);
+        const totalTurfs = await Turf.countDocuments();
+        const totalPages = Math.ceil(totalTurfs / itemsPerPage);
 
         if (data_view === "all") {
-            const announcements = await Turf.aggregate([
+            const TurfProfiles = await Turf.aggregate([
                 {
                     $lookup: {
-                        from: "turfprofiles",
+                        from: "draftturfprofiles",
                         localField: "turf_id",
                         foreignField: "turf_id",
                         as: "turfProfileData"
@@ -96,12 +97,12 @@ const getAllTurfProfiles2 = async (req, res) => {
                 .skip((pageNumber - 1) * itemsPerPage)
                 .limit(itemsPerPage);
 
-            res.status(200).json({ announcements, totalPages, currentPage: pageNumber });
+            res.status(200).json({ TurfProfiles: TurfProfiles, totalPages, currentPage: pageNumber });
         } else {
-            const announcements = await Turf.aggregate([
+            const TurfProfiles = await Turf.aggregate([
                 {
                     $lookup: {
-                        from: "turfprofiles",
+                        from: "draftturfprofiles",
                         localField: "turf_id",
                         foreignField: "turf_id",
                         as: "turfProfileData"
@@ -130,7 +131,7 @@ const getAllTurfProfiles2 = async (req, res) => {
                 .skip((pageNumber - 1) * itemsPerPage)
                 .limit(itemsPerPage);
 
-            res.status(200).json({ announcements, totalPages, currentPage: pageNumber });
+            res.status(200).json({ TurfProfiles: TurfProfiles, totalPages, currentPage: pageNumber });
         }
 
 
@@ -154,7 +155,7 @@ const getAllTurfProfiles = async (req, res) => {
 const getTurfInfoById = async (req, res) => {
     try {
         const { turf_id } = req.body;
-        const profile = await TurfProfile.findOne({ turf_id });
+        const profile = await draftTurfProfileModel.findOne({ turf_id });
         res.status(200).json(profile);
     } catch (error) {
         console.error(error);
@@ -164,13 +165,22 @@ const getTurfInfoById = async (req, res) => {
 
 const updateTurfStatusById = async (req, res) => {
     try {
-        const { turf_id, status } = req.body;
+        const { turf_id, data } = req.body;
         const updatedTurf = await TurfProfile.findOneAndUpdate(
             { turf_id },
-            { status },
+            { $set: JSON.parse(data) },
+
             { upsert: false, new: true }
         );
-        res.status(200).json({ message: "Turf profile updated successfully", status: updatedTurf.status });
+
+        const updateddraftTurf = await draftTurfProfileModel.findOneAndUpdate(
+            { turf_id },
+            { status: 'approved' },
+
+            { upsert: true, new: true }
+        );
+
+        res.status(200).json({ message: "Turf profile updated successfully", });
     } catch (error) {
         res.status(500).json({ error: "Internal server error", msg: error });
     }

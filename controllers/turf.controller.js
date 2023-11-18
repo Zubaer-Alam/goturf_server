@@ -4,6 +4,7 @@ const Announcement = require("../models/turf/turfAnnouncement.model");
 const turfExpense = require("../models/turf/turfExpense.model")
 const { createToken, uploadFile } = require("../util");
 const matchRequest = require("../models/user/matchRequest.model");
+const draftTurfProfileModel = require("../models/turf/draftTurfProfile.model");
 
 const registerTurf = async (req, res) => {
     try {
@@ -202,7 +203,7 @@ const addBasic = async (req, res) => {
             "basic.facilities": facilities,
         };
 
-        const result = await TurfProfile.findOneAndUpdate(
+        const result = await draftTurfProfileModel.findOneAndUpdate(
             { turf_id },
             updateObject,
             { upsert: true, new: true }
@@ -261,7 +262,7 @@ const addGround = async (req, res) => {
         const { turf_id, grounds, status } = req.body;
         const groundsdata = JSON.parse(grounds);
 
-        const result = await TurfProfile.findOneAndUpdate(
+        const result = await draftTurfProfileModel.findOneAndUpdate(
             { turf_id },
             {
                 status,
@@ -292,9 +293,9 @@ const addAccount = async (req, res) => {
             },
         };
 
-        const updatedTurfProfile = await TurfProfile.findOneAndUpdate(
+        const updatedTurfProfile = await draftTurfProfileModel.findOneAndUpdate(
             { turf_id },
-            { $set: { status, accountData } },
+            { $set: { status, 'accounts': accountData.accounts } },
             { upsert: true, new: true }
         );
 
@@ -338,7 +339,7 @@ const addAccount = async (req, res) => {
 const addFAQ = async (req, res) => {
     try {
         const { faq, turf_id } = req.body;
-        await TurfProfile.findOneAndUpdate(
+        await draftTurfProfileModel.findOneAndUpdate(
             { turf_id },
             { status: "pending", faq: JSON.parse(faq) },
             { upsert: true, new: true }
@@ -347,6 +348,24 @@ const addFAQ = async (req, res) => {
         res.status(200).json({
             message: "FAQ data updated successfully"
         });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Internal server error" });
+    }
+};
+
+const getLastDraftStatus = async (req, res) => {
+    try {
+        const { turf_id } = req.body;
+        const turfProfile = await draftTurfProfileModel.findOne({ turf_id });
+
+        if (!turfProfile)
+            return res.status(404).json({ error: "Draft not found" })
+
+        const data = {
+            status: turfProfile.status
+        } || { error: "Invalid requirement" }
+        res.status(200).json({ data });
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: "Internal server error" });
@@ -548,6 +567,7 @@ const getTurfExpenses = async (req, res) => {
 };
 
 module.exports = {
+    getLastDraftStatus,
     registerTurf,
     loginTurf,
     addCoverPhoto,

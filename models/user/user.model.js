@@ -3,19 +3,19 @@ const bcrypt = require("bcryptjs");
 const validator = require("validator");
 
 const userSchema = new mongoose.Schema({
-    user_id: {
-        type: String
-    },
-    name: {type: String},
-    number: {
-        type: String,
-        unique: true,
-    },
-    email: {type: String},
-    address: {type: String},
-    profileImage: String,
-    DOB: {type: String},
-    password: {type: String},
+  user_id: {
+    type: String
+  },
+  name: { type: String },
+  number: {
+    type: String,
+    unique: true,
+  },
+  email: { type: String },
+  address: { type: String },
+  profileImage: String,
+  DOB: { type: String },
+  password: { type: String },
 });
 
 userSchema.statics.register = async function (name, number, password) {
@@ -24,16 +24,13 @@ userSchema.statics.register = async function (name, number, password) {
 
   number = number.replace(/^\+88/, '');
 
-  if (!validator.isMobilePhone(number, "bn-BD")) {
-    throw Error("Invalid Number");
-  }
-  if (!validator.isStrongPassword(password)) {
-    throw Error("Weak Password");
-  }
+  if (!validator.isMobilePhone(number, "bn-BD")) throw Error("Invalid Number");
+  if (!validator.isStrongPassword(password)) throw Error("Weak Password");
+
   const exists = await this.findOne({ number });
-  if (exists) {
-    throw Error("Account already exists!");
-  }
+
+  if (exists) throw Error("Account already exists!");
+
   const salt = await bcrypt.genSalt(10);
   password = await bcrypt.hash(password, salt);
 
@@ -45,29 +42,24 @@ userSchema.statics.login = async function (number, password) {
   number = number.replace(/^\+88/, '');
 
   const user = await this.findOne({ number });
-  if (!user) {
-    throw Error("Incorrect Number");
-  }
+  if (!user) throw Error("Incorrect Number");
+
   const match = await bcrypt.compare(password, user.password);
-  if (!match) {
-    throw Error("Incorrect Password");
-  }
-  console.log(user);
+  if (!match) throw Error("Incorrect Password");
+
   return user.user_id;
 };
 
 userSchema.statics.changePassword = async function (user_id, currentPassword, newPassword) {
   const user = await this.findOne({ user_id });
 
-  if (!user) {
-    throw new Error("User not found");
-  }
+  if (!user) throw new Error("User not found");
 
   const isMatch = await bcrypt.compare(currentPassword, user.password);
 
-  if (!isMatch) {
-    throw new Error("Current password is incorrect");
-  }
+  if (!isMatch) throw new Error("Current password is incorrect");
+  if (currentPassword === newPassword) throw Error("New Password cannot be identical to Current Password")
+  if (!validator.isStrongPassword(newPassword)) throw new Error("Weak Password");
 
   const salt = await bcrypt.genSalt(10);
   user.password = await bcrypt.hash(newPassword, salt);

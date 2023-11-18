@@ -104,7 +104,7 @@ const updatePassword = async (req, res) => {
         res.status(200).json({ response });
     } catch (error) {
         console.error(error.message);
-        res.status(500).json({ error: "An error occurred while updating the password" });
+        res.status(500).json({ error: error.message });
     }
 };
 

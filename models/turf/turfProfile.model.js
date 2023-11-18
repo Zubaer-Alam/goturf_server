@@ -1,34 +1,36 @@
 const mongoose = require("mongoose");
 
 const turfProfileSchema = new mongoose.Schema({
-    turf_id: {type: String, required: true, unique: true},
+    turf_id: { type: String, required: true, unique: true },
 
-    status: {type: String, default: "draft"},
+    status: { type: String, default: "draft" },
 
     basic: {
-        about: {type: String},
+        about: { type: String },
         // location: {type: String},
-        owner_name: {type: String},
-        owner_nid: {type: String},
-        license: {type: String},
-        facilities: {type: [String]},
+        owner_name: { type: String },
+        owner_nid: { type: String },
+        license: { type: String },
+        facilities: { type: [String] },
     },
 
     grounds: [
         {
-            sportsType: {type: String},
-            groundName: {type: String},
-            groundDes: {type: String},
-            groundIMG: {type: [String]},
+            sportsType: { type: String },
+            groundName: { type: String },
+            groundHeight: { type: String },
+            groundWidth: { type: String },
+            groundDes: { type: String },
+            groundIMG: { type: [String] },
 
             groundConfig: {
-                DayPrice: {type: String},
-                NightPrice: {type: String},
-                EveningPrice: {type: String},
+                DayPrice: { type: String },
+                NightPrice: { type: String },
+                EveningPrice: { type: String },
 
-                Night: [{startTime: {type: String}, endTime: {type: String}}],
-                Day: [{startTime: {type: String}, endTime: {type: String}}],
-                Evening: [{startTime: {type: String}, endTime: {type: String}}],
+                Night: [{ startTime: { type: String }, endTime: { type: String } }],
+                Day: [{ startTime: { type: String }, endTime: { type: String } }],
+                Evening: [{ startTime: { type: String }, endTime: { type: String } }],
             },
         },
     ],
@@ -43,17 +45,17 @@ const turfProfileSchema = new mongoose.Schema({
 
     accounts: {
         bank: {
-            name: {type: String},
-            branch: {type: String},
-            account_number: {type: String},
+            name: { type: String },
+            branch: { type: String },
+            account_number: { type: String },
         },
         bkash: {
-            isPersonal: {type: Boolean},
-            number: {type: String},
+            isPersonal: { type: Boolean },
+            number: { type: String },
         },
         nagad: {
-            isPersonal: {type: Boolean},
-            number: {type: String},
+            isPersonal: { type: Boolean },
+            number: { type: String },
         },
     },
     faq: [String],

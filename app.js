@@ -2,12 +2,15 @@ const express = require("express");
 const app = express();
 const cors = require("cors");
 const fileUpload = require("express-fileupload");
+
 const turfRoutes = require("./routes/turf.route");
 const userRoutes = require("./routes/user.route");
 const adminUserRoutes = require("./routes/adminUser.route");
 const bookingRoutes = require("./routes/booking.route");
-const { uploadFile } = require("./util");
+const tournamentRoutes = require("./routes/tournaments.route")
 const otpRoutes = require("./routes/otp.route");
+
+const { uploadFile } = require("./util");
 const corsOptions = {
   origin: true,
 };
@@ -17,12 +20,13 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(fileUpload());
 
-app.get("/", (req, res) => res.send("<h1>someone is running hi bro</h1>"));
+app.get("/", (req, res) => res.send("<h1>Server is running</h1>"));
 
 app.use("/turfs", turfRoutes);
 app.use("/users", userRoutes);
 app.use("/adminUsers", adminUserRoutes);
 app.use("/bookings", bookingRoutes);
+app.use("/tournaments", tournamentRoutes);
 app.use("/otp", otpRoutes);
 
 app.post("/uploadSingleImage", async (req, res) => {

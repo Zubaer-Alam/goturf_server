@@ -20,8 +20,6 @@ const {
 
 const { logout } = require("../util");
 
-// app.use("/adminUsers", adminUserRoutes);
-
 router.post("/register", registerAdminUser);
 router.post("/login", loginAdminUser);
 router.post("/logout", logout);
