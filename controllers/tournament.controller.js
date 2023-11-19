@@ -1,30 +1,60 @@
 const Tournament = require("../models/tournament/tournament.model");
+const Registration = require("../models/tournament/registration.model");
+const validator = require("validator")
 const { uploadFile } = require("../util");
 
 const createTournament = async (req, res) => {
+    const { requestTournament, user_id, turf_id } = req.body;
     const {
+        requester_name,
         name,
         sports_type,
+        description,
         team_formation,
+        subs,
         registration_amount,
-        prize_money,
-        start_date, end_date,
-        organiser_name, organiser_contact,
-        venue_name, venue_location,
+        prize_money_total,
+        prize_money_first,
+        prize_money_second,
+        prize_money_third,
+        start_date,
+        end_date,
+        organiser_name,
+        organiser_contact,
+        venue_name,
+        venue_location,
         deadline
-    } = req.body;
+    } = JSON.parse(requestTournament);
 
-    let currentDate = new Date().toJSON().slice(0, 10);
-    const tournament_id = currentDate.replace(/-/g, '') + organiser_contact;
+    const requester_type = user_id ? "User" : turf_id ? "Turf" : "";
+    const id = user_id || turf_id || "";
 
     try {
         const cover_photo = await uploadFile(req.files.image, "image");
 
+        if (!validator.isMobilePhone(organiser_contact, "bn-BD"))
+            res.status(422).json({ message: "Invalid Number" })
+
+        const currentDateISO = new Date().toISOString().slice(0, 10);
+        const dates = [start_date, end_date, deadline];
+        if (dates.some(date => new Date(date) < new Date(currentDateISO)))
+            res.status(422).json({ message: "Invalid Date" })
+
+        let currentDate = new Date().toJSON().slice(0, 10);
+        const tournament_id = currentDate.replace(/-/g, '') + organiser_contact;
+
         const newTournament = new Tournament({
             tournament_id,
+            requestor: {
+                type: requester_type,
+                id,
+                name: requester_name
+            },
             name,
             sports_type,
+            description,
             team_formation,
+            subs,
             cover_photo,
             organiser: {
                 name: organiser_name,
@@ -39,16 +69,93 @@ const createTournament = async (req, res) => {
                 end: end_date
             },
             registration_amount,
-            prize_money,
+            prize_money: {
+                total: prize_money_total,
+                first: prize_money_first,
+                second: prize_money_second,
+                third: prize_money_third,
+            },
             deadline
         });
 
         await newTournament.save();
-
         res.status(200).json({ message: "Tournament created successfully", tournament: newTournament });
     } catch (error) {
-        res.status(500).json({ error: "Internal server error", message: error.message });
+        res.status(500).json({ error: error.message });
     }
 };
 
-module.exports = { createTournament };
+const getApprovedTournaments = async (req, res) => {
+    try {
+        const tournaments = await Tournament.find({ status: "approved" });
+        res.status(200).json(tournaments);
+    } catch (error) {
+        res.status(500).json({ error: "Internal Server Error" })
+    }
+}
+
+const getApprovedTournamentsById = async (req, res) => {
+    const { tournament_id } = req.body
+    try {
+        const tournament = await Tournament.findOne({ tournament_id, status: "approved" });
+        res.status(200).json(tournament);
+    } catch (error) {
+        res.status(500).json({ error: "Internal Server Error" })
+    }
+}
+
+const getTournamentsByUserId = async (req, res) => {
+    const { user_id, turf_id } = req.body;
+
+    const requester_type = user_id ? "user" : turf_id ? "turf" : "";
+    const id = user_id || turf_id || "";
+
+    if (!requester_type || !id) return res.status(500)
+
+    try {
+        const tournaments = await Tournament.find({
+            "requestor.type": requester_type,
+            "requestor.id": id
+        });
+        res.status(200).json({ tournaments });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+const registerTeam = async (req, res) => {
+    const { tournament_id } = req.body;
+    try {
+        const tournament = await Tournament.findOne({ tournament_id });
+        if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
+
+        const { name, captain, members, contact_number } = req.body;
+        const teamFormation = tournament.team_formation;
+        const [teamSize] = teamFormation.split('v');
+
+        if (members.length !== parseInt(teamSize)) {
+            return res.status(400).json({ error: `Invalid number of team members. Expected ${teamSize} members.` });
+        }
+
+        const newRegistration = new Registration({
+            team: {
+                name,
+                captain,
+                members,
+            },
+            contact_number,
+            payment,
+        });
+
+        await newRegistration.save();
+        return res.status(200).json({ message: 'Team registered successfully' });
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
+    }
+};
+
+module.exports = { 
+    createTournament, 
+    getApprovedTournaments, 
+    getApprovedTournamentsById, 
+    getTournamentsByUserId };

@@ -5,6 +5,8 @@ const turfExpense = require("../models/turf/turfExpense.model")
 const { createToken, uploadFile } = require("../util");
 const matchRequest = require("../models/user/matchRequest.model");
 const draftTurfProfileModel = require("../models/turf/draftTurfProfile.model");
+const jwt = require("jsonwebtoken")
+
 
 const registerTurf = async (req, res) => {
     try {
@@ -26,7 +28,22 @@ const loginTurf = async (req, res) => {
         const token = createToken(turf_id);
         res
             .status(200)
-            .json({ turf_id, message: "Logged In", token });
+            .json({ message: "Logged In", token });
+    } catch (error) {
+        res.status(400).json({ error: error.message });
+    }
+};
+
+const checkAuth = async (req, res) => {
+    const { token } = req.body;
+    try {
+        const { id } = jwt.verify(token, "appleisgoodforhealth")
+
+
+
+        const data = await Turf.findOne({ turf_id: id })
+        res.status(200).json({ message: true, data });
+
     } catch (error) {
         res.status(400).json({ error: error.message });
     }
@@ -188,14 +205,14 @@ const getApprovedTurfs = async (req, res) => {
 
 const addBasic = async (req, res) => {
     try {
-        const { turf_id, basic, status } = req.body;
+        const { turf_id, basic } = req.body;
         const { aboutTurf, ownerName, facilities } = JSON.parse(basic);
 
         const ownerNIDFilename = await uploadFile(req.files.imagesNID, "image");
         const licenseFilename = await uploadFile(req.files.imagesLicence, "image");
 
         const updateObject = {
-            status,
+            status: "pending",
             "basic.about": aboutTurf,
             "basic.owner_name": ownerName,
             "basic.owner_nid": ownerNIDFilename,
@@ -265,7 +282,7 @@ const addGround = async (req, res) => {
         const result = await draftTurfProfileModel.findOneAndUpdate(
             { turf_id },
             {
-                status,
+                status: "pending",
                 grounds: groundsdata,
             },
             { upsert: true, new: true }
@@ -295,7 +312,7 @@ const addAccount = async (req, res) => {
 
         const updatedTurfProfile = await draftTurfProfileModel.findOneAndUpdate(
             { turf_id },
-            { $set: { status, 'accounts': accountData.accounts } },
+            { $set: { status: "pending", 'accounts': accountData.accounts } },
             { upsert: true, new: true }
         );
 
@@ -356,13 +373,14 @@ const addFAQ = async (req, res) => {
 
 const getLastDraftStatus = async (req, res) => {
     try {
-        const { turf_id } = req.body;
+        const { turf_id, requirement } = req.body;
         const turfProfile = await draftTurfProfileModel.findOne({ turf_id });
 
         if (!turfProfile)
             return res.status(404).json({ error: "Draft not found" })
 
         const data = {
+            information: turfProfile[requirement],
             status: turfProfile.status
         } || { error: "Invalid requirement" }
         res.status(200).json({ data });
@@ -570,6 +588,7 @@ module.exports = {
     getLastDraftStatus,
     registerTurf,
     loginTurf,
+    checkAuth,
     addCoverPhoto,
     addTurfLogo,
     getAllTurfs,

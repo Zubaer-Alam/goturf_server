@@ -8,13 +8,15 @@ const {
   getTurfById, getAllTurfs, getTurfInfo, getTurfData,
   addBasic, addGround, addAccount, addFAQ,
   postAnnouncement, deleteAnnouncement, updateAnnouncement, getAnnouncementsById, getApprovedAnnouncements,
-  addTurfExpense, deleteTurfExpense, updateTurfExpense, getTurfExpenses, getTurfAllInformationById, getApprovedAnnouncementsById, getLastDraftStatus
+  addTurfExpense, deleteTurfExpense, updateTurfExpense, getTurfExpenses, getTurfAllInformationById, getApprovedAnnouncementsById, getLastDraftStatus, checkAuth
 } = require("../controllers/turf.controller");
 
 const { logout } = require("../util");
 
 router.post("/registerTurf", registerTurf);
 router.post("/loginTurf", loginTurf);
+router.post("/checkAuth", checkAuth);
+
 router.post("/logoutTurf", logout);
 
 router.post("/addCoverPhoto", addCoverPhoto);

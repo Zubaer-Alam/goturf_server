@@ -26,7 +26,6 @@ const registerUser = async (req, res) => {
         const token = createToken(number);
         console.log(token);
         res
-            .cookie("jwt", token)
             .status(200)
             .json({ user_id, token });
     } catch (error) {

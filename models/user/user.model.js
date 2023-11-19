@@ -20,9 +20,9 @@ const userSchema = new mongoose.Schema({
 
 userSchema.statics.register = async function (name, number, password) {
   let currentDate = new Date().toJSON().slice(0, 10);
-  const user_id = currentDate.replace(/-/g, '') + number;
 
   number = number.replace(/^\+88/, '');
+  const user_id = currentDate.replace(/-/g, '') + number;
 
   if (!validator.isMobilePhone(number, "bn-BD")) throw Error("Invalid Number");
   if (!validator.isStrongPassword(password)) throw Error("Weak Password");
@@ -34,7 +34,7 @@ userSchema.statics.register = async function (name, number, password) {
   const salt = await bcrypt.genSalt(10);
   password = await bcrypt.hash(password, salt);
 
-  const user = await this.create({ user_id, name, number, password });
+  await this.create({ user_id, name, number, password });
   return user_id;
 };
 

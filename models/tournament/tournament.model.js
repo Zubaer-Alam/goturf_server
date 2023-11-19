@@ -3,11 +3,19 @@ const mongoose = require("mongoose");
 const tournamentSchema = mongoose.Schema({
     status: { type: String, default: "draft" },
 
+    requestor: {
+        type: { type: String, required: true },
+        id: { type: String, required: true },
+        name: { type: String, required: true }
+    },
     tournament_id: { type: String, required: true },
     name: { type: String, required: true },
     sports_type: { type: String, required: true },
+    description: { type: String, required: true },
     team_formation: { type: String, required: true },
-    cover_photo: { type: String, required: true },
+    subs: { type: Number },
+
+    cover_photo: { type: String },
 
     organiser: {
         name: { type: String, required: true },
@@ -21,15 +29,22 @@ const tournamentSchema = mongoose.Schema({
         start: { type: String, required: true },
         end: { type: String, required: true }
     },
+
     registration_amount: { type: String, required: true },
-    prize_money: { type: String, required: true },
-    deadline: { type: String, required: true },
+
+    prize_money: {
+        total: String,
+        first: String,
+        second: String,
+        third: String,
+    },
 
     result: {
         first: { type: String },
         second: { type: String },
         third: { type: String }
-    }
+    },
+    deadline: { type: String, required: true },
 }, { timestamps: true });
 
 module.exports = mongoose.model("Tournament", tournamentSchema);
