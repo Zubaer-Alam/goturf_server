@@ -5,7 +5,7 @@ const fileUpload = require("express-fileupload");
 
 const turfRoutes = require("./routes/turf.route");
 const userRoutes = require("./routes/user.route");
-const adminUserRoutes = require("./routes/adminUser.route");
+const adminRoutes = require("./routes/admin.route");
 const bookingRoutes = require("./routes/booking.route");
 const tournamentRoutes = require("./routes/tournaments.route")
 const otpRoutes = require("./routes/otp.route");
@@ -24,7 +24,7 @@ app.get("/", (req, res) => res.send("<h1>Server is running</h1>"));
 
 app.use("/turfs", turfRoutes);
 app.use("/users", userRoutes);
-app.use("/adminUsers", adminUserRoutes);
+app.use("/admin", adminRoutes);
 app.use("/bookings", bookingRoutes);
 app.use("/tournaments", tournamentRoutes);
 app.use("/otp", otpRoutes);
@@ -34,11 +34,8 @@ app.post("/uploadSingleImage", async (req, res) => {
   res.json({ fileName });
 });
 
-
-
 mongoose
   .connect("mongodb://zubaer:88888888@184.94.215.101:27017/goturf")
   .then(() => console.log("Database connected"));
 
 app.listen(3000, () => console.log("Server running"));
-

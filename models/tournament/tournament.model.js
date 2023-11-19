@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const tournamentSchema = mongoose.Schema({
     status: { type: String, default: "draft" },
 
-    requestor: {
+    requester: {
         type: { type: String, required: true },
         id: { type: String, required: true },
         name: { type: String, required: true }
@@ -33,7 +33,7 @@ const tournamentSchema = mongoose.Schema({
     registration_amount: { type: String, required: true },
 
     prize_money: {
-        total: String,
+        total: { type: String, required: true },
         first: String,
         second: String,
         third: String,

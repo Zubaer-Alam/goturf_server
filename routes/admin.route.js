@@ -16,7 +16,7 @@ const {
     updateAnnStatusById,
     getAllUsers,
     getUserInfoById
-} = require("../controllers/adminUser.controller");
+} = require("../controllers/admin.controller");
 
 const { logout } = require("../util");
 

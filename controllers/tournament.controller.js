@@ -45,7 +45,7 @@ const createTournament = async (req, res) => {
 
         const newTournament = new Tournament({
             tournament_id,
-            requestor: {
+            requester: {
                 type: requester_type,
                 id,
                 name: requester_name
@@ -90,7 +90,7 @@ const getApprovedTournaments = async (req, res) => {
         const tournaments = await Tournament.find({ status: "approved" });
         res.status(200).json(tournaments);
     } catch (error) {
-        res.status(500).json({ error: "Internal Server Error" })
+        res.status(500).json({ error: "Server Error" })
     }
 }
 

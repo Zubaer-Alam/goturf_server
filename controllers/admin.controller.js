@@ -133,21 +133,16 @@ const getAllTurfProfiles2 = async (req, res) => {
 
             res.status(200).json({ TurfProfiles: TurfProfiles, totalPages, currentPage: pageNumber });
         }
-
-
     } catch (error) {
-        console.error(error);
         res.status(500).json({ error: "An error occurred while fetching announcements" });
     }
 };
-
 
 const getAllTurfProfiles = async (req, res) => {
     try {
         const profiles = await TurfProfile.find();
         res.status(200).json(profiles);
     } catch (error) {
-        console.error(error);
         res.status(500).json({ error: "Internal server error" });
     }
 };
@@ -158,7 +153,6 @@ const getTurfInfoById = async (req, res) => {
         const profile = await draftTurfProfileModel.findOne({ turf_id });
         res.status(200).json(profile);
     } catch (error) {
-        console.error(error);
         res.status(500).json({ error: "Internal server error" });
     }
 }
@@ -166,18 +160,16 @@ const getTurfInfoById = async (req, res) => {
 const updateTurfStatusById = async (req, res) => {
     try {
         const { turf_id, data } = req.body;
-        const updatedTurf = await TurfProfile.findOneAndUpdate(
+        await TurfProfile.findOneAndUpdate(
             { turf_id },
             { $set: JSON.parse(data) },
-
-            { upsert: false, new: true }
+            { upsert: false }
         );
 
-        const updateddraftTurf = await draftTurfProfileModel.findOneAndUpdate(
+        await draftTurfProfileModel.findOneAndUpdate(
             { turf_id },
             { status: 'approved' },
-
-            { upsert: true, new: true }
+            { upsert: true }
         );
 
         res.status(200).json({ message: "Turf profile updated successfully", });
@@ -186,13 +178,11 @@ const updateTurfStatusById = async (req, res) => {
     }
 };
 
-
 const getAllAnnouncements = async (req, res) => {
     try {
         const announcements = await Announcement.find();
         res.status(200).json(announcements);
     } catch (error) {
-        console.error(error);
         res.status(500).json({ error: "Internal server error" });
     }
 };
@@ -203,7 +193,6 @@ const getAnnouncementInfoById = async (req, res) => {
         const profile = await Announcement.findOne({ _id: id });
         res.status(200).json(profile);
     } catch (error) {
-        console.error(error);
         res.status(500).json({ error: "Internal server error" });
     }
 }
@@ -222,17 +211,14 @@ const updateAnnStatusById = async (req, res) => {
     }
 };
 
-
 const getAllUsers = async (req, res) => {
     try {
         const users = await user.find();
         res.status(200).json(users);
     } catch (error) {
-        console.error(error);
         res.status(500).json({ error: "Internal server error" });
     }
 };
-
 
 const getUserInfoById = async (req, res) => {
     try {
@@ -240,7 +226,6 @@ const getUserInfoById = async (req, res) => {
         const profile = await user.findOne({ turf_id });
         res.status(200).json(profile);
     } catch (error) {
-        console.error(error);
         res.status(500).json({ error: "Internal server error" });
     }
 }

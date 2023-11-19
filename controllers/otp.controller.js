@@ -1,39 +1,36 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const axios = require('axios');
-    
-    
-    async function sendSms(apiKey, senderId, phoneNumbers, message) {
-      const apiUrl = 'http://bulksmsbd.net/api/smsapi';
-      const params = new URLSearchParams({
-        api_key: apiKey,
-        number: phoneNumbers,
-        senderid: senderId,
-        message: message
-      });
 
-      try {
-        const response = await axios.post(`${apiUrl}?${params.toString()}`);
-        return response.data;
-      } catch (error) {
-        throw new Error('Error sending SMS: ' + error.message);
-      }
-    }
-    
-    
-    
-    
-  const sendOtp = async (req, res) => {
+
+async function sendSms(apiKey, senderId, phoneNumbers, message) {
+  const apiUrl = 'http://bulksmsbd.net/api/smsapi';
+  const params = new URLSearchParams({
+    api_key: apiKey,
+    number: phoneNumbers,
+    senderid: senderId,
+    message: message
+  });
+
+  try {
+    const response = await axios.post(`${apiUrl}?${params.toString()}`);
+    return response.data;
+  } catch (error) {
+    throw new Error('Error sending SMS: ' + error.message);
+  }
+}
+
+const sendOtp = async (req, res) => {
   const mobile = req.body.mobile;
   try {
     const num = Math.floor(1000 + Math.random() * 9000);
     const otp = `${num}`; // OTP should be a plain string, not hashed
 
-    
-    const hashedOtp = bcrypt.hashSync(otp, 10); 
 
-    const apiKey = 'BsAPCwnTaG0jYyPWqLz5'; 
-    const senderId = '8809617613425'; 
+    const hashedOtp = bcrypt.hashSync(otp, 10);
+
+    const apiKey = 'BsAPCwnTaG0jYyPWqLz5';
+    const senderId = '8809617613425';
     const phoneNumbers = `88${mobile}`;
     const message = `Welcome to Goturf, your OTP is ${otp}`;
 
@@ -41,7 +38,7 @@ const axios = require('axios');
     sendSms(apiKey, senderId, phoneNumbers, message)
       .then((response) => {
         console.log('SMS sent successfully:', response);
-        res.status(200).json({ message: hashedOtp }); 
+        res.status(200).json({ message: hashedOtp });
       })
       .catch((error) => {
         console.error('Error sending SMS:', error.message);
@@ -52,8 +49,7 @@ const axios = require('axios');
     res.status(500).json({ error: `${err}` });
   }
 };
-    
-    
+
 const verifyOtp = async (req, res) => {
   const secretOtp = req.body.secretOtp; // Hashed OTP from the database or storage
   const enteredOtp = req.body.enteredOtp; // Plain OTP entered by the user
@@ -73,9 +69,7 @@ const verifyOtp = async (req, res) => {
   }
 };
 
-
-
 module.exports = {
-    sendOtp,
-    verifyOtp,
+  sendOtp,
+  verifyOtp,
 };

@@ -38,12 +38,9 @@ const checkAuth = async (req, res) => {
     const { token } = req.body;
     try {
         const { id } = jwt.verify(token, "appleisgoodforhealth")
-
-
-
         const data = await Turf.findOne({ turf_id: id })
+        
         res.status(200).json({ message: true, data });
-
     } catch (error) {
         res.status(400).json({ error: error.message });
     }
@@ -101,6 +98,7 @@ const getTurfById = async (req, res) => {
         res.status(500).json({ error: "Internal Server Error" })
     }
 }
+
 const getTurfAllInformationById = async (req, res) => {
     const { turf_id } = req.body
     try {
@@ -124,7 +122,6 @@ const getAllTurfs = async (req, res) => {
         res.status(500).json({ message: "Server e shomossha" })
     }
 }
-
 
 const getApprovedTurfs = async (req, res) => {
     const { turfName, location, category, minPrice, maxPrice } = req.body;
@@ -200,8 +197,6 @@ const getApprovedTurfs = async (req, res) => {
         res.status(500).json({ error: "Internal Server Error" });
     }
 };
-
-
 
 const addBasic = async (req, res) => {
     try {
@@ -530,7 +525,6 @@ const getApprovedAnnouncements = async (req, res) => {
         res.status(500).json({ error: "An error occurred while fetching announcements" });
     }
 };
-
 
 const addTurfExpense = async (req, res) => {
     try {
