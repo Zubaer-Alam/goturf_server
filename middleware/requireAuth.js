@@ -1,5 +1,4 @@
 const jwt = require("jsonwebtoken")
-const Turf = require("../models/turf/turfOwner.model")
 
 const requireAuth = async (req, res, next) => {
   const { authorization } = req.headers
