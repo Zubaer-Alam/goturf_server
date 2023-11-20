@@ -9,7 +9,7 @@ const tournamentSchema = mongoose.Schema({
         name: { type: String, required: true }
     },
     tournament_id: { type: String, required: true },
-    name: { type: String, required: true },
+    name: { type: String, required: true, unique: true },
     sports_type: { type: String, required: true },
     description: { type: String, required: true },
     team_formation: { type: String, required: true },

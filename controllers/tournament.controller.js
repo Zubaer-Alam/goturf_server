@@ -34,6 +34,9 @@ const createTournament = async (req, res) => {
     try {
         const cover_photo = await uploadFile(req.files.image, "image");
 
+        const duplicate = await Tournament.find({ name })
+        duplicate && res.status(403).json({ message: "Tournament with this name already exists" })
+
         if (!validator.isMobilePhone(organiser_contact, "bn-BD"))
             res.status(422).json({ message: "Invalid Number" })
 
@@ -125,6 +128,18 @@ const getTournamentsByUserId = async (req, res) => {
     }
 };
 
+const getTournamentInfoById = async (req, res) => {
+    try {
+        const { _id } = req.body;
+        const tournament = await Tournament.findById(_id);
+
+        if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
+        res.status(200).json(tournament);
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to fetch tournament', message: error.message });
+    }
+};
+
 const registerTeam = async (req, res) => {
     const { tournament_id } = req.body;
     try {
@@ -188,7 +203,7 @@ const upsertMatch = async (req, res) => {
         const options = {
             upsert: true,
             new: true,
-            setDefaultsOnInsert: true 
+            setDefaultsOnInsert: true
         };
 
         const newMatch = await Match.findOneAndUpdate(query, update, options);
@@ -204,5 +219,6 @@ module.exports = {
     getApprovedTournaments,
     getApprovedTournamentsById,
     getTournamentsByUserId,
+    getTournamentInfoById,
     upsertMatch
 };

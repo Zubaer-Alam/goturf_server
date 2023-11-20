@@ -1,6 +1,7 @@
 const Turf = require("../models/turf/turfOwner.model");
 const TurfProfile = require("../models/turf/turfProfile.model");
 const Announcement = require("../models/turf/turfAnnouncement.model");
+const Review = require("../models/turf/review.model")
 const turfExpense = require("../models/turf/turfExpense.model")
 const { createToken, uploadFile } = require("../util");
 const matchRequest = require("../models/user/matchRequest.model");
@@ -371,33 +372,6 @@ const addAccount = async (req, res) => {
     }
 };
 
-// const addTurfGallery = async (req, res) => {
-
-//     try {
-//         const { turf_id } = req.body;
-//         const image1Name = await uploadFile(req.files.image1, "image");
-//         const image2Name = await uploadFile(req.files.image2, "image");
-//         const image3Name = await uploadFile(req.files.image3, "image");
-//         const image4Name = await uploadFile(req.files.image4, "image");
-
-//         const imageData = [image1Name, image2Name, image3Name, image4Name]
-
-//         const updatedTurfProfile = await TurfProfile.findOneAndUpdate(
-//             { turf_id },
-//             { turf_gallery: imageData },
-//             { upsert: true, new: true }
-//         );
-
-//         res.json({
-//             message: "Gallary images saved successfully",
-//             updatedTurfProfile,
-//         });
-//     } catch (error) {
-//         console.error(error);
-//         res.status(500).json({ error: "Internal server error" });
-//     }
-// };
-
 const addFAQ = async (req, res) => {
     try {
         const { faq, turf_id } = req.body;
@@ -628,6 +602,73 @@ const getTurfExpenses = async (req, res) => {
     }
 };
 
+const addReview = async (req, res) => {
+    const { turf_id, user_id, rating, comment } = req.body;
+
+    try {
+        const existingReview = await Review.findOne({ turf_id, user_id });
+
+        if (existingReview) {
+            return res.status(400).json({ error: 'User has already reviewed this turf' });
+        }
+
+        const newReview = new Review({
+            turf_id,
+            user_id,
+            rating,
+            comment
+        });
+
+        await newReview.save();
+
+        res.status(201).json({ message: 'Review added successfully', review: newReview });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to add review', message: error.message });
+    }
+};
+
+const getTurfRatingById = async (req, res) => {
+    const { turf_id } = req.body;
+
+    try {
+        const aggregationPipeline = [
+            { $match: { turf_id } },
+            {
+                $group: {
+                    _id: null,
+                    count: { $sum: 1 },
+                    totalRating: { $sum: '$rating' }
+                }
+            }
+        ];
+
+        const result = await Review.aggregate(aggregationPipeline);
+
+        if (!result.length) {
+            return res.status(404).json({ error: 'No reviews found for this turf' });
+        }
+        const { count, totalRating } = result[0];
+        const averageRating = totalRating / count; 
+
+        res.status(200).json({ averageRating });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to get turf rating', message: error.message });
+    }
+};
+
+const getTurfReviewsById = async (req, res) => {
+    const { turf_id } = req.body;
+
+    try {
+        const reviews = await Review.find({ turf_id });
+        if (!reviews) return res.status(404).json({ error: 'No reviews found for this turf' });  
+
+        res.status(200).json(reviews);
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to get turf reviews', message: error.message });
+    }
+};
+
 module.exports = {
     getLastDraftStatus,
     registerTurf,
@@ -637,6 +678,9 @@ module.exports = {
     addTurfLogo,
     getAllTurfs,
     getTurfById,
+    addReview,
+    getTurfReviewsById,
+    getTurfRatingById,
     getTurfAllInformationById,
     getApprovedTurfs,
     getFeaturedTurfs,

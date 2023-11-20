@@ -5,7 +5,8 @@ const {
   registerTurf, loginTurf,
   addCoverPhoto, addTurfLogo,
   getApprovedTurfs, getFeaturedTurfs, featureTurf,
-  getTurfById, getAllTurfs, getTurfInfo, getTurfData,
+  getTurfById, getAllTurfs, getTurfInfo, getTurfData,  
+  addReview, getTurfReviewsById, getTurfRatingById,
   addBasic, addGround, addAccount, addFAQ,
   postAnnouncement, deleteAnnouncement, updateAnnouncement, getAnnouncementsById, getApprovedAnnouncements,
   addTurfExpense, deleteTurfExpense, updateTurfExpense, getTurfExpenses, getTurfAllInformationById, getApprovedAnnouncementsById, getLastDraftStatus, checkAuth
@@ -22,9 +23,14 @@ router.post("/logoutTurf", logout);
 router.post("/addCoverPhoto", addCoverPhoto);
 router.post("/addTurfLogo", addTurfLogo);
 
+router.post("/addReview", addReview)
+router.post("/getTurfReviewsById", getTurfReviewsById)
+router.post("/getTurfRatingById", getTurfRatingById)
+
 router.post("/getTurfById", getTurfById);
 router.post("/getTurfAllInformationById", getTurfAllInformationById);
 router.post("/getAllTurfs", getAllTurfs);
+
 router.post("/getApprovedTurfs", getApprovedTurfs);
 router.post("/getFeaturedTurfs", getFeaturedTurfs);
 router.post("/featureTurf", featureTurf);
