@@ -6,13 +6,15 @@ const {
     createBooking,
     bookedSlotList,
     getAllTurfBookingById,
-    updateBookingPaidAmmount
+    updateBookingPaidAmmount,
+    deleteBooking
 } = require("../controllers/booking.controller");
 
 router.post("/createBooking", createBooking)
 router.post("/updateBookingPaidAmmount", updateBookingPaidAmmount)
 router.post("/bookedSlotList", bookedSlotList)
 router.post("/getAllTurfBookingById", getAllTurfBookingById)
+router.post("/deleteBooking", deleteBooking)
 // router.post("/get", getBookings)
 // router.post("/update", updateBooking)
 // router.post("/delete", deleteBooking)
