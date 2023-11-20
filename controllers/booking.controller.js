@@ -94,6 +94,37 @@ const createBooking = async (req, res) => {
   }
 };
 
+const updateBookingPaidAmmount = async (req, res) => {
+  try {
+    const { turf_id, bookingId, paidAmmount } = req.body;
+
+
+    const result = await booking.findOneAndUpdate(
+      { _id: bookingId },
+      { $set: { "payable.paidAmmount": paidAmmount } },
+      { upsert: true, new: false }
+    );
+
+    if (!result) {
+      return res.status(404).json({
+        message: "Booking not found",
+        ok: false,
+      });
+    }
+
+    res.json({
+      message: "Paid amount successfully updated",
+      ok: true
+    });
+  } catch (error) {
+    console.error("Error creating booking:", error);
+    res.status(500).json({
+      message: "Error creating booking",
+      error: error.message,
+    });
+  }
+};
+
 
 const bookedSlotList = async (req, res) => {
   try {
@@ -157,4 +188,4 @@ const getAllTurfBookingById = async (req, res) => {
 
 
 
-module.exports = { getFormData, createBooking, bookedSlotList, getAllTurfBookingById };
+module.exports = { getFormData, createBooking, updateBookingPaidAmmount, bookedSlotList, getAllTurfBookingById };

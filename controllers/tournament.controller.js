@@ -107,15 +107,15 @@ const getApprovedTournamentsById = async (req, res) => {
 const getTournamentsByUserId = async (req, res) => {
     const { user_id, turf_id } = req.body;
 
-    const requester_type = user_id ? "user" : turf_id ? "turf" : "";
+    const requester_type = user_id ? "User" : turf_id ? "Turf" : "";
     const id = user_id || turf_id || "";
 
     if (!requester_type || !id) return res.status(500)
 
     try {
         const tournaments = await Tournament.find({
-            "requestor.type": requester_type,
-            "requestor.id": id
+            "requester.type": requester_type,
+            "requester.id": id
         });
         res.status(200).json({ tournaments });
     } catch (error) {
@@ -154,8 +154,9 @@ const registerTeam = async (req, res) => {
     }
 };
 
-module.exports = { 
-    createTournament, 
-    getApprovedTournaments, 
-    getApprovedTournamentsById, 
-    getTournamentsByUserId };
+module.exports = {
+    createTournament,
+    getApprovedTournaments,
+    getApprovedTournamentsById,
+    getTournamentsByUserId
+};

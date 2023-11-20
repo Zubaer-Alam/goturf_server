@@ -39,7 +39,7 @@ const checkAuth = async (req, res) => {
     try {
         const { id } = jwt.verify(token, "appleisgoodforhealth")
         const data = await Turf.findOne({ turf_id: id })
-        
+
         res.status(200).json({ message: true, data });
     } catch (error) {
         res.status(400).json({ error: error.message });

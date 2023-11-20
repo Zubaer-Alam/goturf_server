@@ -1,14 +1,16 @@
 const express = require("express");
 const router = express.Router();
 
-const { 
-    getFormData, 
-    createBooking, 
-    bookedSlotList, 
-    getAllTurfBookingById 
+const {
+    getFormData,
+    createBooking,
+    bookedSlotList,
+    getAllTurfBookingById,
+    updateBookingPaidAmmount
 } = require("../controllers/booking.controller");
 
 router.post("/createBooking", createBooking)
+router.post("/updateBookingPaidAmmount", updateBookingPaidAmmount)
 router.post("/bookedSlotList", bookedSlotList)
 router.post("/getAllTurfBookingById", getAllTurfBookingById)
 // router.post("/get", getBookings)
