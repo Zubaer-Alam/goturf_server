@@ -7,7 +7,7 @@ const turfRoutes = require("./routes/turf.route");
 const userRoutes = require("./routes/user.route");
 const adminRoutes = require("./routes/admin.route");
 const bookingRoutes = require("./routes/booking.route");
-const tournamentRoutes = require("./routes/tournaments.route")
+const tournamentRoutes = require("./routes/tournament.route")
 const otpRoutes = require("./routes/otp.route");
 
 const { uploadFile } = require("./util");
@@ -35,7 +35,7 @@ app.post("/uploadSingleImage", async (req, res) => {
 });
 
 mongoose
-  .connect("mongodb://zubaer:88888888@184.94.215.101:27017/goturf")
+  .connect("mongodb://zubaer:88888888@localhost:27017/goturf")
   .then(() => console.log("Database connected"));
 
 app.listen(3000, () => console.log("Server running"));
