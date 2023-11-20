@@ -96,7 +96,7 @@ const createBooking = async (req, res) => {
 
 const updateBookingPaidAmmount = async (req, res) => {
   try {
-    const { turf_id, bookingId, paidAmmount } = req.body;
+    const { bookingId, paidAmmount } = req.body;
 
 
     const result = await booking.findOneAndUpdate(
@@ -117,13 +117,41 @@ const updateBookingPaidAmmount = async (req, res) => {
       ok: true
     });
   } catch (error) {
-    console.error("Error creating booking:", error);
+    console.error("Error updating booking:", error);
     res.status(500).json({
-      message: "Error creating booking",
+      message: "Error updating booking",
       error: error.message,
     });
   }
 };
+
+const deleteBooking = async (req, res) => {
+  try {
+    const { bookingId } = req.body;
+
+    const result = await booking.deleteOne({ _id: bookingId });
+    if (result.deletedCount === 1) {
+      res.status(200).json({
+        ok: true,
+        message: "Booking deleted successfully",
+      });
+    } else {
+      res.status(404).json({
+        ok: false,
+        message: "Booking not found",
+      });
+    }
+
+
+  } catch (error) {
+    console.error("Error deleting booking:", error);
+    res.status(500).json({
+      message: "Error deleting booking",
+      error: error.message,
+    });
+  }
+
+}
 
 
 const bookedSlotList = async (req, res) => {
@@ -188,4 +216,6 @@ const getAllTurfBookingById = async (req, res) => {
 
 
 
-module.exports = { getFormData, createBooking, updateBookingPaidAmmount, bookedSlotList, getAllTurfBookingById };
+
+
+module.exports = { getFormData, createBooking, updateBookingPaidAmmount, bookedSlotList, getAllTurfBookingById, deleteBooking };
