@@ -91,9 +91,7 @@ const getTurfById = async (req, res) => {
     try {
         const turf = await Turf.findOne({ turf_id }).select("-registration_data.password")
         const turfProfile = await TurfProfile.findOne({ turf_id }).select("-accounts -basic.owner_name -basic.owner_nid -basic.license")
-        if (!turfProfile) {
-            return res.status(200).json({ turf })
-        }
+        if (!turfProfile) return res.status(200).json({ turf })
 
         res.status(200).json({ turf, turfProfile })
     } catch (error) {
@@ -106,9 +104,7 @@ const getTurfAllInformationById = async (req, res) => {
     try {
         const turf = await Turf.findOne({ turf_id }).select("-registration_data.password")
         const turfProfile = await TurfProfile.findOne({ turf_id, status: 'approved' })
-        if (!turfProfile) {
-            return res.status(200).json({ turf })
-        }
+        if (!turfProfile) return res.status(200).json({ turf })
 
         res.status(200).json({ turf, turfProfile })
     } catch (error) {
@@ -240,9 +236,9 @@ const featureTurf = async (req, res) => {
         );
 
         if (turfProfile) {
-            res.status(200).json({ message: "Turf profile updated to featured successfully" });
+            return res.status(200).json({ message: "Turf profile updated to featured successfully" });
         } else {
-            res.status(404).json({ error: "Turf profile not found" });
+            return res.status(404).json({ error: "Turf profile not found" });
         }
     } catch (error) {
         res.status(500).json({ error: "Internal server error", message: error.message });
@@ -648,7 +644,7 @@ const getTurfRatingById = async (req, res) => {
             return res.status(404).json({ error: 'No reviews found for this turf' });
         }
         const { count, totalRating } = result[0];
-        const averageRating = totalRating / count; 
+        const averageRating = totalRating / count;
 
         res.status(200).json({ averageRating });
     } catch (error) {
@@ -661,7 +657,7 @@ const getTurfReviewsById = async (req, res) => {
 
     try {
         const reviews = await Review.find({ turf_id });
-        if (!reviews) return res.status(404).json({ error: 'No reviews found for this turf' });  
+        if (!reviews) return res.status(404).json({ error: 'No reviews found for this turf' });
 
         res.status(200).json(reviews);
     } catch (error) {

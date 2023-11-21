@@ -4,7 +4,7 @@ const matchSchema = new mongoose.Schema({
     tournament_id: { type: String, required: true },
 
     segment: { type: String },
-    date: { type: Date, required: true },
+    date: { type: String, required: true },
     time: { type: String, required: true },
 
     team: {

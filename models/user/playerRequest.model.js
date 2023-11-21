@@ -14,7 +14,7 @@ const playerRequestSchema = mongoose.Schema({
     dateTimes: [
         {
             date: { type: String },
-            times: [{ type: String }]
+            times: { type: String }
         }
     ],
     paymentType: { type: String },

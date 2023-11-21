@@ -35,15 +35,16 @@ const createTournament = async (req, res) => {
         const cover_photo = await uploadFile(req.files.image, "image");
 
         const duplicate = await Tournament.find({ name })
-        duplicate && res.status(403).json({ message: "Tournament with this name already exists" })
+        if (duplicate)
+            return res.status(403).json({ message: "Tournament with this name already exists" })
 
         if (!validator.isMobilePhone(organiser_contact, "bn-BD"))
-            res.status(422).json({ message: "Invalid Number" })
+            return res.status(422).json({ message: "Invalid Number" })
 
         const currentDateISO = new Date().toISOString().slice(0, 10);
         const dates = [start_date, end_date, deadline];
         if (dates.some(date => new Date(date) < new Date(currentDateISO)))
-            res.status(422).json({ message: "Invalid Date" })
+            return res.status(422).json({ message: "Invalid Date" })
 
         let currentDate = new Date().toJSON().slice(0, 10);
         const tournament_id = currentDate.replace(/-/g, '') + organiser_contact;
@@ -84,9 +85,9 @@ const createTournament = async (req, res) => {
         });
 
         await newTournament.save();
-        res.status(200).json({ message: "Tournament created successfully", tournament: newTournament });
+        return res.status(200).json({ message: "Tournament created successfully", tournament: newTournament });
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        return res.status(500).json({ error: error.message });
     }
 };
 
@@ -115,7 +116,7 @@ const getTournamentsByUserId = async (req, res) => {
     const requester_type = user_id ? "User" : turf_id ? "Turf" : "";
     const id = user_id || turf_id || "";
 
-    if (!requester_type || !id) return res.status(500)
+    if (!requester_type || !id) return res.status(401).json({ message: "ID Missing" })
 
     try {
         const tournaments = await Tournament.find({
@@ -150,9 +151,8 @@ const registerTeam = async (req, res) => {
         const teamFormation = tournament.team_formation;
         const [teamSize] = teamFormation.split('v');
 
-        if (members.length !== parseInt(teamSize)) {
+        if (members.length !== parseInt(teamSize)) 
             return res.status(400).json({ error: `Invalid number of team members. Expected ${teamSize} members.` });
-        }
 
         const newRegistration = new Registration({
             team: {
@@ -208,9 +208,9 @@ const upsertMatch = async (req, res) => {
 
         const newMatch = await Match.findOneAndUpdate(query, update, options);
 
-        res.status(201).json({ message: 'Match added successfully', match: newMatch });
+        return res.status(201).json({ message: 'Match added successfully', match: newMatch });
     } catch (error) {
-        res.status(500).json({ error: 'Failed to add match', message: error.message });
+        return res.status(500).json({ error: 'Failed to add match', message: error.message });
     }
 };
 

@@ -11,7 +11,6 @@ const loginUser = async (req, res) => {
         const token = await createToken(number);
 
         res
-            .cookie("jwt", token)
             .status(200)
             .json({ user_id, token });
     } catch (error) {
@@ -24,7 +23,6 @@ const registerUser = async (req, res) => {
     try {
         const user_id = await User.register(name, number, password);
         const token = createToken(number);
-        console.log(token);
         res
             .status(200)
             .json({ user_id, token });

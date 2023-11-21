@@ -15,9 +15,6 @@ router.post("/updateBookingPaidAmmount", updateBookingPaidAmmount)
 router.post("/bookedSlotList", bookedSlotList)
 router.post("/getAllTurfBookingById", getAllTurfBookingById)
 router.post("/deleteBooking", deleteBooking)
-// router.post("/get", getBookings)
-// router.post("/update", updateBooking)
-// router.post("/delete", deleteBooking)
 router.post("/getFormData", getFormData);
 
 module.exports = router;
