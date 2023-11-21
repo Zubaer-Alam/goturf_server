@@ -7,6 +7,7 @@ const {
     createTournament,
     getApprovedTournaments,
     getApprovedTournamentsById,
+    getApprovedTournamentsByDeadline,
     getTournamentsByUserId,
     getTournamentInfoById,
     registerTeam,
@@ -16,9 +17,10 @@ const {
 router.post("/createTournament", createTournament);
 router.post("/getApprovedTournaments", getApprovedTournaments);
 router.post("/getApprovedTournamentsById", getApprovedTournamentsById);
+router.post("/getApprovedTournamentsByDeadline", getApprovedTournamentsByDeadline);
 router.post("/getTournamentsByUserId", getTournamentsByUserId);
 router.post("/getTournamentInfoById", getTournamentInfoById);
-router.post("/registerTeam", registerTeam);
+router.post("/registerTeam", requireAuth, registerTeam);
 router.post("/upsertMatch", upsertMatch);
 
 module.exports = router

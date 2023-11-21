@@ -100,6 +100,26 @@ const getApprovedTournaments = async (req, res) => {
     }
 }
 
+const getApprovedTournamentsByDeadline = async (req, res) => {
+    try {
+        const today = new Date();
+        const threeDaysAhead = new Date(today);
+        threeDaysAhead.setDate(today.getDate() + 3);
+
+        const tournaments = await Tournament.find({
+            status: "approved",
+            deadline: {
+                $gte: today.toISOString().slice(0, 10),
+                $lte: threeDaysAhead.toISOString().slice(0, 10),
+            },
+        });
+
+        res.status(200).json(tournaments);
+    } catch (error) {
+        res.status(500).json({ error: "Server Error" });
+    }
+};
+
 const getApprovedTournamentsById = async (req, res) => {
     const { tournament_id } = req.body
     try {
@@ -146,6 +166,9 @@ const registerTeam = async (req, res) => {
     try {
         const tournament = await Tournament.findOne({ tournament_id });
         if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
+
+        const exists = await Registration.findOne({ tournament_id, user_id })
+        if (exists) return res.status(404).json({ error: "Tournament Registered Already" })
 
         const { user_id, name, team_location, team_captain, members_main, members_subs, contact_number } = req.body;
 
@@ -223,6 +246,7 @@ module.exports = {
     createTournament,
     getApprovedTournaments,
     getApprovedTournamentsById,
+    getApprovedTournamentsByDeadline,
     getTournamentsByUserId,
     getTournamentInfoById,
     registerTeam,

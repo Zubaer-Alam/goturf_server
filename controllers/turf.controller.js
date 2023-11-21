@@ -196,6 +196,51 @@ const getApprovedTurfs = async (req, res) => {
     }
 };
 
+const getNearByTurfs = async (req, res) => {
+    const { division } = req.body;
+
+    try {
+        const pipeline = [
+            {
+                $lookup: {
+                    from: "turfprofiles",
+                    localField: "turf_id",
+                    foreignField: "turf_id",
+                    as: "profile"
+                }
+            },
+            {
+                $unwind: "$profile"
+            },
+            {
+                $match: { "profile.status": "approved" }
+            }
+        ];
+
+
+        if (division) {
+            pipeline.unshift({
+                $match: { "registration_data.division": { $regex: new RegExp(division, "i") } }
+            });
+        }
+
+
+
+
+        pipeline.push({
+            $project: {
+                "profile": 0,
+                "registration_data.password": 0,
+            }
+        });
+
+        const result = await Turf.aggregate(pipeline);
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(500).json({ error: "Internal Server Error" });
+    }
+};
+
 const getFeaturedTurfs = async (req, res) => {
     try {
         const pipeline = [
@@ -218,7 +263,12 @@ const getFeaturedTurfs = async (req, res) => {
             }
         });
 
+        pipeline.push({
+            $limit: 4
+        });
+
         const result = await Turf.aggregate(pipeline);
+
         res.status(200).json(result);
     } catch (error) {
         res.status(500).json({ error: "Internal Server Error" });
@@ -646,7 +696,7 @@ const getTurfRatingById = async (req, res) => {
         const { count, totalRating } = result[0];
         const averageRating = totalRating / count;
 
-        res.status(200).json({ averageRating });
+        res.status(200).json({ averageRating, count });
     } catch (error) {
         res.status(500).json({ error: 'Failed to get turf rating', message: error.message });
     }
@@ -656,14 +706,42 @@ const getTurfReviewsById = async (req, res) => {
     const { turf_id } = req.body;
 
     try {
-        const reviews = await Review.find({ turf_id });
-        if (!reviews) return res.status(404).json({ error: 'No reviews found for this turf' });
+        const reviews = await Review.aggregate([
+            {
+                $match: { turf_id }
+            },
+            {
+                $lookup: {
+                    from: 'users',
+                    localField: 'user_id',
+                    foreignField: 'user_id',
+                    as: 'user'
+                }
+            },
+            {
+                $unwind: '$user'
+            },
+            {
+                $project: {
+                    _id: 0,
+                    rating: 1,
+                    comment: 1,
+                    userName: '$user.name',
+                    profileImage: '$user.profileImage'
+                }
+            }
+        ]);
+
+        if (!reviews || reviews.length === 0) {
+            return res.status(404).json({ error: 'No reviews found for this turf' });
+        }
 
         res.status(200).json(reviews);
     } catch (error) {
         res.status(500).json({ error: 'Failed to get turf reviews', message: error.message });
     }
 };
+
 
 module.exports = {
     getLastDraftStatus,
@@ -679,6 +757,7 @@ module.exports = {
     getTurfRatingById,
     getTurfAllInformationById,
     getApprovedTurfs,
+    getNearByTurfs,
     getFeaturedTurfs,
     featureTurf,
     addBasic,
