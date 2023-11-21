@@ -147,21 +147,26 @@ const registerTeam = async (req, res) => {
         const tournament = await Tournament.findOne({ tournament_id });
         if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
 
-        const { name, captain, members, contact_number } = req.body;
+        const { user_id, name, team_location, team_captain, members_main, members_subs, contact_number } = req.body;
+
         const teamFormation = tournament.team_formation;
         const [teamSize] = teamFormation.split('v');
 
-        if (members.length !== parseInt(teamSize)) 
+        if (members_main.length > parseInt(teamSize))
             return res.status(400).json({ error: `Invalid number of team members. Expected ${teamSize} members.` });
 
         const newRegistration = new Registration({
+            user_id,
             team: {
                 name,
-                captain,
-                members,
+                location: team_location,
+                captain: team_captain,
+                members: {
+                    main: members_main,
+                    subs: members_subs
+                }
             },
             contact_number,
-            payment,
         });
 
         await newRegistration.save();
@@ -220,5 +225,6 @@ module.exports = {
     getApprovedTournamentsById,
     getTournamentsByUserId,
     getTournamentInfoById,
+    registerTeam,
     upsertMatch
 };

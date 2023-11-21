@@ -2,13 +2,15 @@ const mongoose = require("mongoose");
 
 const registrationSchema = mongoose.Schema({
     status: { type: String, default: "unpaid" },
-
+    user_id: { type: String, unique: true },
     team: {
         name: { type: String, unique: true },
+        logo: String,
+        location: String,
         captain: String,
         members: {
             main: [String],
-            sub: [String],
+            subs: [String],
         }
     },
 
