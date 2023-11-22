@@ -6,12 +6,13 @@ const requireAuth = require("../middleware/requireAuth")
 const {
   registerTurf, loginTurf,
   addCoverPhoto, addTurfLogo,
-  getApprovedTurfs, getFeaturedTurfs, featureTurf,
-  getTurfById, getAllTurfs, getTurfInfo, getTurfData,
+  getApprovedTurfs, getApprovedTurfCount, getFeaturedTurfs, featureTurf,
+  getTurfById, getAllTurfs, getAllTurfsCount, getTurfInfo, getTurfData,
   addReview, getTurfReviewsById, getTurfRatingById,
   addBasic, addGround, addAccount, addFAQ,
   postAnnouncement, deleteAnnouncement, updateAnnouncement, getAnnouncementsById, getApprovedAnnouncements,
-  addTurfExpense, deleteTurfExpense, updateTurfExpense, getTurfExpenses, getTurfAllInformationById, getApprovedAnnouncementsById, getLastDraftStatus, checkAuth, getNearByTurfs
+  addTurfExpense, deleteTurfExpense, updateTurfExpense, getTurfExpenses, dailyExpense, monthlyExpense,
+  getTurfAllInformationById, getApprovedAnnouncementsById, getLastDraftStatus, checkAuth, getNearByTurfs
 } = require("../controllers/turf.controller");
 
 const { logout } = require("../util");
@@ -32,8 +33,10 @@ router.post("/getTurfRatingById", getTurfRatingById)
 router.post("/getTurfById", getTurfById);
 router.post("/getTurfAllInformationById", getTurfAllInformationById);
 router.post("/getAllTurfs", getAllTurfs);
+router.post("/getAllTurfsCount", getAllTurfsCount);
 
 router.post("/getApprovedTurfs", getApprovedTurfs);
+router.post("/getApprovedTurfsCount", getApprovedTurfCount);
 router.post("/getNearByTurfs", getNearByTurfs);
 router.post("/getFeaturedTurfs", getFeaturedTurfs);
 router.post("/featureTurf", featureTurf);
@@ -56,6 +59,8 @@ router.post("/addTurfExpense", addTurfExpense);
 router.post("/deleteTurfExpense", deleteTurfExpense);
 router.post("/updateTurfExpense", updateTurfExpense);
 router.post("/getTurfExpenses", getTurfExpenses);
+router.post("/dailyExpense", dailyExpense);
+router.post("/monthlyExpense", monthlyExpense);
 
 
 

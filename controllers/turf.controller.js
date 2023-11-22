@@ -4,10 +4,8 @@ const Announcement = require("../models/turf/turfAnnouncement.model");
 const Review = require("../models/turf/review.model")
 const turfExpense = require("../models/turf/turfExpense.model")
 const { createToken, uploadFile } = require("../util");
-const matchRequest = require("../models/user/matchRequest.model");
 const draftTurfProfileModel = require("../models/turf/draftTurfProfile.model");
 const jwt = require("jsonwebtoken");
-const { findById } = require("../models/tournament/match.model");
 
 
 const registerTurf = async (req, res) => {
@@ -121,6 +119,15 @@ const getAllTurfs = async (req, res) => {
     }
 }
 
+const getAllTurfsCount = async (req, res) => {
+    try {
+        const count = await Turf.countDocuments({})
+        res.status(200).json({ count })
+    } catch (error) {
+        res.status(500).json({ message: "Internal Server Error" })
+    }
+}
+
 const getApprovedTurfs = async (req, res) => {
     const { turfName, location, category, minPrice, maxPrice } = req.body;
 
@@ -182,10 +189,22 @@ const getApprovedTurfs = async (req, res) => {
             });
         }
 
+        pipeline.push(
+            {
+                $lookup: {
+                    from: "reviews",
+                    localField: "turf_id",
+                    foreignField: "turf_id",
+                    as: "reviews"
+                }
+            }
+        );
+
         pipeline.push({
             $project: {
                 "profile": 0,
                 "registration_data.password": 0,
+
             }
         });
 
@@ -195,6 +214,15 @@ const getApprovedTurfs = async (req, res) => {
         res.status(500).json({ error: "Internal Server Error" });
     }
 };
+
+const getApprovedTurfCount = async (req, res) => {
+    try {
+        const count = await TurfProfile.countDocuments({status:"approved"})
+        res.status(200).json({ count })
+    } catch (error) {
+        res.status(500).json({ message: "Internal Server Error" })
+    }
+}
 
 const getNearByTurfs = async (req, res) => {
     const { division } = req.body;
@@ -262,6 +290,17 @@ const getFeaturedTurfs = async (req, res) => {
                 "registration_data.password": 0,
             }
         });
+
+        pipeline.push(
+            {
+                $lookup: {
+                    from: "reviews",
+                    localField: "turf_id",
+                    foreignField: "turf_id",
+                    as: "reviews"
+                }
+            }
+        );
 
         pipeline.push({
             $limit: 4
@@ -648,6 +687,52 @@ const getTurfExpenses = async (req, res) => {
     }
 };
 
+const dailyExpense = async (req, res) => {
+    try {
+        let targetDate = req.body.date ? new Date(req.body.date) : new Date();
+
+        const expenses = await turfExpense.find({ date: targetDate.toISOString().slice(0, 10) });
+
+        let amount = 0;
+        for (const expense of expenses) {
+            if (expense.amount) amount += parseFloat(expense.amount);
+        }
+        res.status(200).json({ amount });
+    } catch (error) {
+        res.status(500).json({ error: "Server Error" });
+    }
+}
+
+const monthlyExpense = async (req, res) => {
+    const { month, year } = req.body;
+    targetDate = new Date(`${year}-${month}-01`);
+
+    try {
+        let startDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), 2);
+        let endDate = new Date(targetDate.getFullYear(), targetDate.getMonth() + 1, 0);
+
+        startDate.setHours(0, 0, 0, 0);
+        endDate.setHours(23, 59, 59, 999);
+
+        if ((month && year) && (targetDate.getMonth() + 1 !== parseInt(month) || targetDate.getFullYear() !== parseInt(`${year}`))) {
+            return res.status(401).json({ message: "Invalid Month and Year combination" });
+        }
+
+        const expenses = await turfExpense.find({
+            date: { $gte: startDate.toISOString().slice(0, 10), $lte: endDate.toISOString().slice(0, 10) }
+        });
+
+        let amount = 0;
+        for (const expense of expenses) {
+            if (expense.amount) amount += parseFloat(expense.amount);
+        }
+
+        return res.status(200).json({ amount });
+    } catch (error) {
+        return res.status(500).json({ error: "Server Error" });
+    }
+};
+
 const addReview = async (req, res) => {
     const { turf_id, user_id, rating, comment } = req.body;
 
@@ -655,7 +740,7 @@ const addReview = async (req, res) => {
         const existingReview = await Review.findOne({ turf_id, user_id });
 
         if (existingReview) {
-            return res.status(400).json({ error: 'User has already reviewed this turf' });
+            return res.status(200).json({ message: 'User has already reviewed this turf' });
         }
 
         const newReview = new Review({
@@ -751,12 +836,14 @@ module.exports = {
     addCoverPhoto,
     addTurfLogo,
     getAllTurfs,
+    getAllTurfsCount,
     getTurfById,
     addReview,
     getTurfReviewsById,
     getTurfRatingById,
     getTurfAllInformationById,
-    getApprovedTurfs,
+    getApprovedTurfs, 
+    getApprovedTurfCount,
     getNearByTurfs,
     getFeaturedTurfs,
     featureTurf,
@@ -775,5 +862,7 @@ module.exports = {
     addTurfExpense,
     deleteTurfExpense,
     updateTurfExpense,
+    dailyExpense,
+    monthlyExpense,
     getTurfExpenses,
 };
