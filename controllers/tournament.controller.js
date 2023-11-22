@@ -91,6 +91,19 @@ const createTournament = async (req, res) => {
     }
 };
 
+const approveTournament = async (req, res) => {
+    try {
+        const { _id } = req.body;
+        await Tournament.findByIdAndUpdate(
+            { _id },
+            { status: "approved" }
+        );
+        res.status(200).json({ message: "Tournament status updated successfully" });
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error", msg: error });
+    }
+};
+
 const getAllTournaments = async (req, res) => {
     try {
         const tournaments = await Tournament.find()
@@ -291,6 +304,7 @@ const upsertMatch = async (req, res) => {
 
 module.exports = {
     createTournament,
+    approveTournament,
     getAllTournaments,
     getTournamentById,
     getApprovedTournaments,

@@ -5,6 +5,9 @@ const requireAuth = require("../middleware/requireAuth")
 
 const {
     createTournament,
+    approveTournament,
+    getAllTournaments,
+    getTournamentById,
     getApprovedTournaments,
     getApprovedTournamentsById,
     getApprovedTournamentsByDeadline,
@@ -16,6 +19,9 @@ const {
 } = require("../controllers/tournament.controller");
 
 router.post("/createTournament", createTournament);
+router.post("/approveTournament", approveTournament);
+router.post("/getAllTournaments", getAllTournaments);
+router.post("/getTournamentById", getTournamentById);
 router.post("/getApprovedTournaments", getApprovedTournaments);
 router.post("/getApprovedTournamentsById", getApprovedTournamentsById);
 router.post("/getApprovedTournamentsByDeadline", getApprovedTournamentsByDeadline);
