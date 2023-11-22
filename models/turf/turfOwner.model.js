@@ -8,9 +8,9 @@ const turfSchema = new mongoose.Schema({
     required: true,
     unique: true,
   },
-  
-  cover_photo: {type: String},
-  turf_logo: {type: String},
+
+  cover_photo: { type: String },
+  turf_logo: { type: String },
 
   registration_data: {
     turfName: {
@@ -47,7 +47,7 @@ turfSchema.statics.register = async function (regData) {
 
   number = number.replace(/^\+88/, '');
 
-  const existingTurf = await this.findOne({ number });
+  const existingTurf = await this.findOne({ "registration_data.contactNumber": number });
 
   if (existingTurf) {
     throw Error("Turf with this number already exists");
@@ -58,7 +58,7 @@ turfSchema.statics.register = async function (regData) {
   }
 
   if (!validator.isStrongPassword(regData.password)) {
-    throw Error("Weak Password");
+    throw Error("Please ensure your password contains at least 8 characters, including uppercase and lowercase letters, numbers, and special characters.");
   }
 
   const salt = await bcrypt.genSalt(10);
@@ -77,13 +77,13 @@ turfSchema.statics.register = async function (regData) {
 };
 
 turfSchema.statics.login = async function (number, password) {
-  
+
   number = number.replace(/^\+88/, '');
-  
+
   const turf = await this.findOne({
     "registration_data.contactNumber": number,
   });
-  
+
   if (!turf) {
     throw Error("Incorrect Number");
   }

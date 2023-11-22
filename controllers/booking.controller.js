@@ -210,6 +210,16 @@ const getAllTurfBookingById = async (req, res) => {
   }
 };
 
+const getBookingsByTurfId = async (req, res) => {
+  const { turf_id } = req.body
+  try {
+    const bookings = await booking.find({ turf_id });
+    res.status(200).json({ bookings })
+  } catch (error) {
+    res.status(500).json({ message: "Internal Server Error" })
+  }
+}
+
 const daily = async (req, res) => {
   try {
     let targetDate = req.body.date ? new Date(req.body.date) : new Date();
@@ -301,6 +311,7 @@ module.exports = {
   bookedSlotList,
   getAllTurfBookingById,
   deleteBooking,
+  getBookingsByTurfId,
   daily, monthly,
   bookingCount,
 };

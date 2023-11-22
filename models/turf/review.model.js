@@ -12,7 +12,8 @@ const ReviewSchema = new mongoose.Schema({
     comment: {
         type: String,
         maxlength: 250
-    }
-});
+    },
+},
+    { timestamps: true });
 
 module.exports = mongoose.model('Review', ReviewSchema);
