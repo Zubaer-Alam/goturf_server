@@ -153,7 +153,6 @@ const deleteBooking = async (req, res) => {
 
 }
 
-
 const bookedSlotList = async (req, res) => {
   try {
     const { turf_id, groundId, bookingDate } = req.body;
@@ -181,7 +180,6 @@ const bookedSlotList = async (req, res) => {
     });
   }
 };
-
 
 const getAllTurfBookingById = async (req, res) => {
   try {
@@ -212,10 +210,64 @@ const getAllTurfBookingById = async (req, res) => {
   }
 };
 
+const daily = async (req, res) => {
+  try {
+    let targetDate = req.body.date ? new Date(req.body.date) : new Date();
 
+    const bookings = await booking.find({ bookingDate: targetDate.toISOString().slice(0, 10) });
 
+    let totalPaidAmount = 0;
+    for (const booking of bookings) {
+      if (booking.payable && booking.payable.paidAmmount) {
+        totalPaidAmount += parseFloat(booking.payable.paidAmmount);
+      }
+    }
+    res.status(200).json({ totalPaidAmount });
+  } catch (error) {
+    res.status(500).json({ error: "Server Error" });
+  }
+}
 
+const monthly = async (req, res) => {
+  const { month, year } = req.body
 
+  try {
+    targetDate = new Date(`${year}-${month}-01`);
+    let startDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), 2);
+    let endDate = new Date(targetDate.getFullYear(), targetDate.getMonth() + 1, 0);
 
+    startDate.setHours(0, 0, 0, 0);
+    endDate.setHours(23, 59, 59, 999);
 
-module.exports = { getFormData, createBooking, updateBookingPaidAmmount, bookedSlotList, getAllTurfBookingById, deleteBooking };
+    // return res.status(200).json({ startDate: startDate.toISOString().slice(0, 10), endDate: endDate.toISOString().slice(0, 10) })
+
+    if ((month && year) && (targetDate.getMonth() + 1 !== parseInt(month) || targetDate.getFullYear() !== parseInt(`${year}`))) {
+      return res.status(401).json({ message: "Invalid Month and Year combination" });
+    }
+
+    const bookings = await booking.find({
+      bookingDate: { $gte: startDate.toISOString().slice(0, 10), $lte: endDate.toISOString().slice(0, 10) }
+    });
+
+    let totalPaidAmount = 0;
+    for (const booking of bookings) {
+      if (booking.payable && booking.payable.paidAmmount) {
+        totalPaidAmount += parseFloat(booking.payable.paidAmmount);
+      }
+    }
+
+    return res.status(200).json({ totalPaidAmount });
+  } catch (error) {
+    return res.status(500).json({ error: "Server Error" });
+  }
+};
+
+module.exports = {
+  getFormData,
+  createBooking,
+  updateBookingPaidAmmount,
+  bookedSlotList,
+  getAllTurfBookingById,
+  deleteBooking,
+  daily, monthly,
+};

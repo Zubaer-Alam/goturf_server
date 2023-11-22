@@ -9,7 +9,8 @@ const {
     bookedSlotList,
     getAllTurfBookingById,
     updateBookingPaidAmmount,
-    deleteBooking
+    deleteBooking,
+    daily, monthly
 } = require("../controllers/booking.controller");
 
 router.post("/createBooking", createBooking)
@@ -18,5 +19,7 @@ router.post("/bookedSlotList", bookedSlotList)
 router.post("/getAllTurfBookingById", getAllTurfBookingById)
 router.post("/deleteBooking", deleteBooking)
 router.post("/getFormData", getFormData);
+router.post("/daily", daily);
+router.post("/monthly", monthly);
 
 module.exports = router;
