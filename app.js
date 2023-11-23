@@ -10,7 +10,7 @@ const bookingRoutes = require("./routes/booking.route");
 const tournamentRoutes = require("./routes/tournament.route")
 const otpRoutes = require("./routes/otp.route");
 
-const { uploadFile } = require("./util");
+const { uploadFile, recoverPassword } = require("./util");
 const corsOptions = {
   origin: true,
 };
@@ -28,6 +28,9 @@ app.use("/admin", adminRoutes);
 app.use("/bookings", bookingRoutes);
 app.use("/tournaments", tournamentRoutes);
 app.use("/otp", otpRoutes);
+
+
+app.post("/recoverPassword", recoverPassword);
 
 app.post("/uploadSingleImage", async (req, res) => {
   const fileName = await uploadFile(req.files.img, "image");

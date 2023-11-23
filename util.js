@@ -1,6 +1,12 @@
 const path = require("path");
 const jwt = require("jsonwebtoken");
+const User = require("./models/user/user.model");
+const validator = require("validator");
+const bcrypt = require("bcryptjs");
+const Turf = require("./models/turf/turfOwner.model");
+
 const publicDirectory = path.join(__dirname, "public");
+
 
 const createToken = (id) => {
   return jwt.sign({ id }, "appleisgoodforhealth", { expiresIn: "1d" });
@@ -22,4 +28,44 @@ const uploadFile = async (file, destination) => {
   }
 };
 
-module.exports = { logout, createToken, uploadFile };
+
+const recoverPassword = async (req, res) => {
+
+  const { number, password, type } = req.body;
+
+  if (!validator.isStrongPassword(password)) {
+    res.status(200).json({ ok: false, message: "Weak Password" });
+    return;
+  }
+
+  const salt = await bcrypt.genSalt(10);
+  const hashPassword = await bcrypt.hash(password, salt);
+
+  try {
+    if (type === 'user') {
+      await User.findOneAndUpdate(
+        { number },
+        { password: hashPassword }
+      );
+    } else if (type === 'turfOwner') {
+      await Turf.findOneAndUpdate(
+        { "registration_data.contactNumber": number },
+        { "registration_data.password": hashPassword },
+        { upsert: true }
+      );
+    } else {
+      throw new Error("Invalid user type");
+    }
+
+    res.status(200).json({
+      ok: true,
+      message: "Password retrieve successfully"
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+
+
+module.exports = { logout, createToken, uploadFile, recoverPassword };

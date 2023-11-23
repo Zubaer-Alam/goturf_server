@@ -15,6 +15,7 @@ const {
     getTournamentsByUserId,
     getTournamentInfoById,
     registerTeam,
+    getRegisteredTeamsByTournamentId,
     upsertMatch
 } = require("../controllers/tournament.controller");
 
@@ -28,7 +29,8 @@ router.post("/getApprovedTournamentsByDeadline", getApprovedTournamentsByDeadlin
 router.post("/getTournamentCount", getTournamentCount);
 router.post("/getTournamentsByUserId", getTournamentsByUserId);
 router.post("/getTournamentInfoById", getTournamentInfoById);
-router.post("/registerTeam", requireAuth, registerTeam);
+router.post("/registerTeam", registerTeam);
+router.post("/getRegisteredTeamsByTournamentId", getRegisteredTeamsByTournamentId);
 router.post("/upsertMatch", upsertMatch);
 
 module.exports = router

@@ -228,7 +228,7 @@ const registerTeam = async (req, res) => {
         if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
 
         const exists = await Registration.findOne({ tournament_id, user_id })
-        if (exists) return res.status(404).json({ error: "Team Registered Already" })
+        if (exists) return res.status(200).json({ ok: false, message: "Team Registered Already" })
 
         // const teamFormation = tournament.team_formation;
         // const [teamSize] = teamFormation.split('v');
@@ -252,7 +252,7 @@ const registerTeam = async (req, res) => {
         });
 
         await newRegistration.save();
-        return res.status(200).json({ message: 'Team registered successfully' });
+        return res.status(200).json({ ok: true, message: 'Team registered successfully' });
     } catch (error) {
         return res.status(500).json({ error: error.message });
     }
@@ -262,9 +262,9 @@ const getRegisteredTeamsByTournamentId = async (req, res) => {
     const { tournament_id } = req.body
     try {
         const teams = await Registration.find({ tournament_id })
-        res.status(200).json({teams})
+        res.status(200).json({ teams })
     } catch (error) {
-        res.status(500).json({message: "Internal Server Error"})
+        res.status(500).json({ message: "Internal Server Error" })
     }
 }
 

@@ -6,6 +6,10 @@ const turfExpense = require("../models/turf/turfExpense.model")
 const { createToken, uploadFile } = require("../util");
 const draftTurfProfileModel = require("../models/turf/draftTurfProfile.model");
 const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
+const validator = require("validator");
+
+
 
 
 const registerTurf = async (req, res) => {
@@ -45,6 +49,22 @@ const checkAuth = async (req, res) => {
         res.status(400).json({ error: error.message });
     }
 };
+
+const checkTurfUser = async (req, res) => {
+    const { number } = req.body;
+    try {
+        const user = await Turf.findOne({ "registration_data.contactNumber": number });
+
+        if (user) {
+            res.status(200).json({ exists: true });
+        } else {
+            res.status(200).json({ exists: false });
+        }
+    } catch (error) {
+        res.status(400).json({ error: error.message });
+    }
+};
+
 
 const addCoverPhoto = async (req, res) => {
     try {
@@ -828,11 +848,107 @@ const getTurfReviewsById = async (req, res) => {
 };
 
 
+
+const changePassword = async (req, res) => {
+    const { turf_id, oldPassword, newPassword } = req.body;
+
+    try {
+        const user = await Turf.findOne({ turf_id });
+
+        if (!user) {
+            return res.status(200).json({ ok: false, message: 'User not found' });
+        }
+
+        const match = await bcrypt.compare(oldPassword, user.registration_data.password);
+
+        if (!match) {
+            return res.status(200).json({ ok: false, message: "Incorrect Old Password" });
+        }
+
+        if (!validator.isStrongPassword(newPassword)) {
+            res.status(200).json({ ok: false, message: "Please ensure your password contains at least 8 characters, including uppercase and lowercase letters, numbers, and special characters." });
+        }
+
+
+
+        else {
+            const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+            const result = await Turf.findOneAndUpdate(
+                { turf_id },
+                { $set: { 'registration_data.password': hashedPassword } },
+                { upsert: true, new: true }
+            );
+
+            res.status(200).json({ ok: true, message: 'Password updated successfully' });
+        }
+
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to update password', message: error.message });
+    }
+};
+
+
+const updateContactNumber = async (req, res) => {
+    const { turf_id, contactNumber, password } = req.body;
+
+    try {
+        const user = await Turf.findOne({ turf_id });
+
+        if (!user) {
+            return res.status(200).json({ ok: false, message: 'User not found' });
+        }
+
+
+        const match = await bcrypt.compare(password, user.registration_data.password);
+
+        if (!match) {
+            return res.status(200).json({ ok: false, message: "Incorrect Password" });
+        }
+        else {
+
+            const checkNumber = await Turf.findOne(
+                { 'registration_data.contactNumber': contactNumber }
+            );
+
+            if (checkNumber) {
+                res.status(200).json({ ok: false, message: 'Contact number already used!' });
+            }
+
+            else {
+
+                if (!validator.isMobilePhone(contactNumber, "bn-BD")) {
+                    res.status(200).json({ ok: false, message: "Invalid Number" });
+                }
+
+                else {
+                    const result = await Turf.findOneAndUpdate(
+                        { turf_id },
+                        { $set: { 'registration_data.contactNumber': contactNumber } },
+                        { upsert: true, new: true }
+                    );
+                    res.status(200).json({ ok: true, message: 'Contact number updated successfully' });
+                }
+            }
+        }
+
+
+
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to update contact number', message: error.message });
+    }
+};
+
+
+
+
+
 module.exports = {
     getLastDraftStatus,
     registerTurf,
     loginTurf,
     checkAuth,
+    checkTurfUser,
     addCoverPhoto,
     addTurfLogo,
     getAllTurfs,
@@ -865,4 +981,6 @@ module.exports = {
     dailyExpense,
     monthlyExpense,
     getTurfExpenses,
+    changePassword,
+    updateContactNumber
 };
