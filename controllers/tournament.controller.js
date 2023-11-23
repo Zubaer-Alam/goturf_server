@@ -34,7 +34,7 @@ const createTournament = async (req, res) => {
     try {
         const cover_photo = await uploadFile(req.files.image, "image");
 
-        const duplicate = await Tournament.find({ name })
+        const duplicate = await Tournament.findOne({ name })
         if (duplicate)
             return res.status(403).json({ message: "Tournament with this name already exists" })
 
@@ -211,8 +211,8 @@ const getTournamentsByUserId = async (req, res) => {
 
 const getTournamentInfoById = async (req, res) => {
     try {
-        const { _id } = req.body;
-        const tournament = await Tournament.findById(_id);
+        const { tournament_id } = req.body;
+        const tournament = await Tournament.findOne({ tournament_id });
 
         if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
         res.status(200).json(tournament);
@@ -229,8 +229,6 @@ const registerTeam = async (req, res) => {
 
         const exists = await Registration.findOne({ tournament_id, user_id })
         if (exists) return res.status(404).json({ error: "Tournament Registered Already" })
-
-
 
         const teamFormation = tournament.team_formation;
         const [teamSize] = teamFormation.split('v');

@@ -217,7 +217,7 @@ const getApprovedTurfs = async (req, res) => {
 
 const getApprovedTurfCount = async (req, res) => {
     try {
-        const count = await TurfProfile.countDocuments({status:"approved"})
+        const count = await TurfProfile.countDocuments({ status: "approved" })
         res.status(200).json({ count })
     } catch (error) {
         res.status(500).json({ message: "Internal Server Error" })
@@ -842,7 +842,7 @@ module.exports = {
     getTurfReviewsById,
     getTurfRatingById,
     getTurfAllInformationById,
-    getApprovedTurfs, 
+    getApprovedTurfs,
     getApprovedTurfCount,
     getNearByTurfs,
     getFeaturedTurfs,

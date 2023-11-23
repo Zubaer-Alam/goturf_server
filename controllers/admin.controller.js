@@ -163,7 +163,7 @@ const updateTurfStatusById = async (req, res) => {
         await TurfProfile.findOneAndUpdate(
             { turf_id },
             { $set: JSON.parse(data) },
-            { upsert: false }
+            { upsert: true, new: true }
         );
 
         await draftTurfProfileModel.findOneAndUpdate(
