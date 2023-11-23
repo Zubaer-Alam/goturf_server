@@ -6,6 +6,7 @@ const requireAuth = require("../middleware/requireAuth")
 const {
     registerUser,
     loginUser,
+    deleteUser,
     getProfile,
     updateProfile,
     updateProfilePhoto,
@@ -27,6 +28,7 @@ const { logout } = require("../util");
 
 router.post("/checkUser", checkUser);
 router.post("/register", registerUser);
+router.post("/deleteUser", deleteUser);
 router.post("/login", loginUser);
 router.post("/logout", logout);
 

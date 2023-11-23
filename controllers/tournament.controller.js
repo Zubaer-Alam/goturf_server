@@ -228,15 +228,16 @@ const registerTeam = async (req, res) => {
         if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
 
         const exists = await Registration.findOne({ tournament_id, user_id })
-        if (exists) return res.status(404).json({ error: "Tournament Registered Already" })
+        if (exists) return res.status(404).json({ error: "Team Registered Already" })
 
-        const teamFormation = tournament.team_formation;
-        const [teamSize] = teamFormation.split('v');
+        // const teamFormation = tournament.team_formation;
+        // const [teamSize] = teamFormation.split('v');
 
-        if (members_main.length > parseInt(teamSize))
-            return res.status(400).json({ error: `Invalid number of team members. Expected ${teamSize} members.` });
+        // if (members_main.length > parseInt(teamSize))
+        //     return res.status(400).json({ error: `Invalid number of team members. Expected ${teamSize} members.` });
 
         const newRegistration = new Registration({
+            tournament_id,
             user_id,
             team: {
                 name,
@@ -256,6 +257,16 @@ const registerTeam = async (req, res) => {
         return res.status(500).json({ error: error.message });
     }
 };
+
+const getRegisteredTeamsByTournamentId = async (req, res) => {
+    const { tournament_id } = req.body
+    try {
+        const teams = await Registration.find({ tournament_id })
+        res.status(200).json({teams})
+    } catch (error) {
+        res.status(500).json({message: "Internal Server Error"})
+    }
+}
 
 const upsertMatch = async (req, res) => {
     const {
@@ -312,5 +323,6 @@ module.exports = {
     getTournamentsByUserId,
     getTournamentInfoById,
     registerTeam,
+    getRegisteredTeamsByTournamentId,
     upsertMatch
 };

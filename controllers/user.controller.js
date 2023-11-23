@@ -46,6 +46,16 @@ const checkUser = async (req, res) => {
     }
 };
 
+const deleteUser = async (req, res) => {
+    const { user_id } = req.body
+    try {
+        await User.findOneAndDelete({ user_id })
+        res.status(200).json({ message: "User deleted successfully" })
+    } catch (error) {
+        res.status(500).json({ message: "Internal Server Error" })
+    }
+}
+
 const getProfile = async (req, res) => {
     try {
         const { user_id } = req.body;
@@ -234,6 +244,7 @@ module.exports = {
     registerUser,
     checkUser,
     loginUser,
+    deleteUser,
     getProfile,
     updateProfile,
     updateProfilePhoto,

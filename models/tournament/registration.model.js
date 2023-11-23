@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 
 const registrationSchema = mongoose.Schema({
     status: { type: String, default: "unpaid" },
+    tournament_id: { type: String, unique: true },
     user_id: { type: String },
     team: {
         name: { type: String, unique: true },
