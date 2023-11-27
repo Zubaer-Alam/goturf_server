@@ -3,10 +3,10 @@ const mongoose = require("mongoose");
 const announcementSchema = new mongoose.Schema(
   {
     turf_id: { type: String, required: true },
-    
+
     status: { type: String, default: "pending" },
 
-    text: { type: String },
+    text: { type: String, required: true },
     image: { type: String },
   },
   {

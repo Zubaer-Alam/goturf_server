@@ -11,6 +11,7 @@ const slotSchema = new mongoose.Schema(
 
 const bookingSchema = new mongoose.Schema({
   turf_id: { type: String },
+  user_id: { type: String, default: 'Owner' },
   customerName: { type: String },
   customerMobile: { type: String },
   groundId: { type: String },

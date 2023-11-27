@@ -13,6 +13,8 @@ const {
     getBookingsByTurfId,
     daily, monthly,
     bookingCount,
+    getBookingsByUserId,
+    bookingCountByTurfId,
 } = require("../controllers/booking.controller");
 
 router.post("/createBooking", createBooking)
@@ -22,8 +24,10 @@ router.post("/getAllTurfBookingById", getAllTurfBookingById)
 router.post("/deleteBooking", deleteBooking)
 router.post("/getFormData", getFormData);
 router.post("/getBookingsByTurfId", getBookingsByTurfId);
+router.post("/getBookingsByUserId", getBookingsByUserId)
 router.post("/daily", daily);
 router.post("/monthly", monthly);
 router.post("/bookingCount", bookingCount);
+router.post("/bookingCountByTurfId", bookingCountByTurfId);
 
 module.exports = router;

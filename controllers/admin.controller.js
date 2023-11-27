@@ -8,6 +8,7 @@ const Announcement = require("../models/turf/turfAnnouncement.model");
 const turfExpense = require("../models/turf/turfExpense.model")
 const { createToken, uploadFile } = require("../util");
 const draftTurfProfileModel = require("../models/turf/draftTurfProfile.model");
+const bannerModel = require("../models/banner/banner.model");
 
 
 const loginAdminUser = async (req, res) => {
@@ -180,10 +181,47 @@ const updateTurfStatusById = async (req, res) => {
 
 const getAllAnnouncements = async (req, res) => {
     try {
-        const announcements = await Announcement.find();
-        res.status(200).json(announcements);
+            const Announcements = await Announcement.aggregate([
+                {
+                    $lookup: {
+                        from: "turves",
+                        localField: "turf_id",
+                        foreignField: "turf_id",
+                        as: "turvesData"
+                    }
+                },
+                {
+                    $unwind: "$turvesData"
+                },
+                {
+                    $project: {
+
+                        // local collection (from)
+
+                        "turf_id": 1,
+                        "status": 1,
+                        "text": 1,
+                        "image": 1,
+                        "createdAt": 1,
+                        "updatedAt": 1,
+
+                        // foreign collection (to)
+
+                        "turfName": "$turvesData.registration_data.turfName",
+
+                        // "contactNumber": "$turfProfileData.registration_data.contactNumber",
+                        // "division": "$turfProfileData.registration_data.division",
+                        // "district": "$turfProfileData.registration_data.district",
+                        // "address": "$turfProfileData.registration_data.address",
+                    }
+                }
+            ])
+               
+
+            res.status(200).json({ Announcements: Announcements });
+     
     } catch (error) {
-        res.status(500).json({ error: "Internal server error" });
+        res.status(500).json({ error: "An error occurred while fetching announcements" });
     }
 };
 
@@ -196,6 +234,51 @@ const getAnnouncementInfoById = async (req, res) => {
         res.status(500).json({ error: "Internal server error" });
     }
 }
+
+// const getAnnouncementInfoById = async (req, res) => {
+//     try {
+//         const { id } = req.body;
+//         let annId = mongoose.Types.ObjectId(id);
+//         const announcementInfo = await Announcement.aggregate([
+//             {
+//                 $match: {
+//                     _id: annId
+//                 }
+//             },
+//             {
+//                 $lookup: {
+//                     from: "turves",
+//                     localField: "turf_id",
+//                     foreignField: "turf_id",
+//                     as: "turvesData"
+//                 }
+//             },
+//             {
+//                 $unwind: "$turvesData"
+//             },
+//             {
+//                 $project: {
+//                     "turf_id": 1,
+//                     "status": 1,
+//                     "text": 1,
+//                     "image": 1,
+//                     "createdAt": 1,
+//                     "updatedAt": 1,
+//                     "turfName": "$turvesData.registration_data.turfName",
+//                 }
+//             }
+//         ]);
+
+//         if (announcementInfo.length === 0) {
+//             return res.status(404).json({ error: "Announcement not found for the given ID" });
+//         }
+
+//         res.status(200).json({ AnnouncementInfo: announcementInfo[0] });
+//     } catch (error) {
+//         console.error(error);
+//         res.status(500).json({ error: "Internal server error" });
+//     }
+// };
 
 const updateAnnStatusById = async (req, res) => {
     try {
@@ -240,6 +323,62 @@ const getUserInfoById = async (req, res) => {
 //     }
 // };
 
+const addBanner = async (req, res) => {
+    try {
+        const { title, img } = req.body;
+
+        const imageName = await uploadFile(req.files.img, "image");
+
+        const result = await bannerModel.findOneAndUpdate(
+            { title: title },
+            { img: imageName, },
+            { upsert: true }
+        );
+        res.json({
+            message: "Banner added successfully",
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: error });
+    }
+};
+
+const getAllBanners = async (req, res) => {
+    try {
+        const banners = await bannerModel.find();
+        res.status(200).json(banners);
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error" });
+    }
+};
+
+
+const deleteBanner = async (req, res) => {
+    try {
+        const { bannerId } = req.body;
+
+        const result = await bannerModel.deleteOne({ _id: bannerId });
+        if (result.deletedCount === 1) {
+            res.status(200).json({
+                ok: true,
+                message: "Banner deleted successfully",
+            });
+        } else {
+            res.status(404).json({
+                ok: false,
+                message: "Banner not found",
+            });
+        }
+    } catch (error) {
+        console.error("Error deleting banner:", error);
+        res.status(500).json({
+            message: "Error deleting banner",
+            error: error.message,
+        });
+    }
+
+}
+
 
 module.exports = {
     registerAdminUser,
@@ -255,5 +394,8 @@ module.exports = {
     getAnnouncementInfoById,
     updateAnnStatusById,
     getAllUsers,
-    getUserInfoById
+    getUserInfoById,
+    addBanner,
+    getAllBanners,
+    deleteBanner
 };

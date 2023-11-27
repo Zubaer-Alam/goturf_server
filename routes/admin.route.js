@@ -15,7 +15,10 @@ const {
     getAnnouncementInfoById,
     updateAnnStatusById,
     getAllUsers,
-    getUserInfoById
+    getUserInfoById,
+    addBanner,
+    getAllBanners,
+    deleteBanner
 } = require("../controllers/admin.controller");
 
 const { logout } = require("../util");
@@ -38,5 +41,9 @@ router.post("/getUserInfoById", getUserInfoById);
 
 router.post("/checkAuth", getAdminProfile);
 router.post("/getMatchReqs", getMatchRequests);
+
+router.post("/addBanner", addBanner);
+router.post("/getAllBanners", getAllBanners);
+router.post("/deleteBanner", deleteBanner);
 
 module.exports = router;

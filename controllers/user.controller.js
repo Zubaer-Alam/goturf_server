@@ -104,10 +104,10 @@ const updateProfilePhoto = async (req, res) => {
 }
 
 const updatePassword = async (req, res) => {
-    const { user_id, password, newPassword } = req.body;
+    const { user_id, oldPassword, newPassword } = req.body;
 
     try {
-        const response = await User.changePassword(user_id, password, newPassword);
+        const response = await User.changePassword(user_id, oldPassword, newPassword);
         res.status(200).json({ response });
     } catch (error) {
         console.error(error.message);

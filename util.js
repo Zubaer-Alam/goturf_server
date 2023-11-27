@@ -47,20 +47,24 @@ const recoverPassword = async (req, res) => {
         { number },
         { password: hashPassword }
       );
-    } else if (type === 'turfOwner') {
+      res.status(200).json({
+        ok: true,
+        message: "Password retrieve successfully"
+      });
+    }
+    else if (type === 'turfOwner') {
       await Turf.findOneAndUpdate(
         { "registration_data.contactNumber": number },
-        { "registration_data.password": hashPassword },
-        { upsert: true }
+        { "registration_data.password": hashPassword }
       );
+      res.status(200).json({
+        ok: true,
+        message: "Password retrieve successfully"
+      });
     } else {
       throw new Error("Invalid user type");
     }
 
-    res.status(200).json({
-      ok: true,
-      message: "Password retrieve successfully"
-    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

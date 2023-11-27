@@ -9,6 +9,7 @@ const adminRoutes = require("./routes/admin.route");
 const bookingRoutes = require("./routes/booking.route");
 const tournamentRoutes = require("./routes/tournament.route")
 const otpRoutes = require("./routes/otp.route");
+const paymentGateway = require("./routes/paymentGateway.route");
 
 const { uploadFile, recoverPassword } = require("./util");
 const corsOptions = {
@@ -28,6 +29,7 @@ app.use("/admin", adminRoutes);
 app.use("/bookings", bookingRoutes);
 app.use("/tournaments", tournamentRoutes);
 app.use("/otp", otpRoutes);
+app.use("/payment", paymentGateway);
 
 
 app.post("/recoverPassword", recoverPassword);

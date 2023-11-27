@@ -707,11 +707,22 @@ const getTurfExpenses = async (req, res) => {
     }
 };
 
+const dailyExpenseByTurf = async (req, res) => {
+    const { turf_id, date } = req.body
+    try {
+        const results = await turfExpense.find({ turf_id, date });
+        res.status(200).json({ results });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "An error occurred while fetching expenses" });
+    }
+};
+
 const dailyExpense = async (req, res) => {
     try {
         let targetDate = req.body.date ? new Date(req.body.date) : new Date();
-
-        const expenses = await turfExpense.find({ date: targetDate.toISOString().slice(0, 10) });
+        const { turf_id } = req.body
+        const expenses = await turfExpense.find({ turf_id, date: targetDate.toISOString().slice(0, 10) });
 
         let amount = 0;
         for (const expense of expenses) {
@@ -724,7 +735,7 @@ const dailyExpense = async (req, res) => {
 }
 
 const monthlyExpense = async (req, res) => {
-    const { month, year } = req.body;
+    const { month, year, turf_id } = req.body;
     targetDate = new Date(`${year}-${month}-01`);
 
     try {
@@ -739,6 +750,7 @@ const monthlyExpense = async (req, res) => {
         }
 
         const expenses = await turfExpense.find({
+            turf_id,
             date: { $gte: startDate.toISOString().slice(0, 10), $lte: endDate.toISOString().slice(0, 10) }
         });
 
@@ -979,6 +991,7 @@ module.exports = {
     deleteTurfExpense,
     updateTurfExpense,
     dailyExpense,
+    dailyExpenseByTurf,
     monthlyExpense,
     getTurfExpenses,
     changePassword,
