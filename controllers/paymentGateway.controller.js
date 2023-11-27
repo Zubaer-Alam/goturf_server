@@ -46,7 +46,7 @@ const callback = async (req, res) => {
     }
 
     // res.send(response)
-    res.redirect(`http://localhost:5173/paymentStatus?statusCode=${response.statusCode}&statusMessage=${response.statusMessage}`);
+    res.redirect(`https://goturfbd.com/paymentStatus?statusCode=${response.statusCode}&statusMessage=${response.statusMessage}`);
 
   } catch (e) {
     console.log(e)
