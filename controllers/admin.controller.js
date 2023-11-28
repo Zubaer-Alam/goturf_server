@@ -9,6 +9,8 @@ const turfExpense = require("../models/turf/turfExpense.model")
 const { createToken, uploadFile } = require("../util");
 const draftTurfProfileModel = require("../models/turf/draftTurfProfile.model");
 const bannerModel = require("../models/banner/banner.model");
+const couponModel = require("../models/coupon/coupon.model");
+const mongoose = require("mongoose")
 
 
 const loginAdminUser = async (req, res) => {
@@ -164,7 +166,7 @@ const updateTurfStatusById = async (req, res) => {
         await TurfProfile.findOneAndUpdate(
             { turf_id },
             { $set: JSON.parse(data) },
-            { upsert: true, new: true }
+            { upsert: true }
         );
 
         await draftTurfProfileModel.findOneAndUpdate(
@@ -181,45 +183,45 @@ const updateTurfStatusById = async (req, res) => {
 
 const getAllAnnouncements = async (req, res) => {
     try {
-            const Announcements = await Announcement.aggregate([
-                {
-                    $lookup: {
-                        from: "turves",
-                        localField: "turf_id",
-                        foreignField: "turf_id",
-                        as: "turvesData"
-                    }
-                },
-                {
-                    $unwind: "$turvesData"
-                },
-                {
-                    $project: {
-
-                        // local collection (from)
-
-                        "turf_id": 1,
-                        "status": 1,
-                        "text": 1,
-                        "image": 1,
-                        "createdAt": 1,
-                        "updatedAt": 1,
-
-                        // foreign collection (to)
-
-                        "turfName": "$turvesData.registration_data.turfName",
-
-                        // "contactNumber": "$turfProfileData.registration_data.contactNumber",
-                        // "division": "$turfProfileData.registration_data.division",
-                        // "district": "$turfProfileData.registration_data.district",
-                        // "address": "$turfProfileData.registration_data.address",
-                    }
+        const Announcements = await Announcement.aggregate([
+            {
+                $lookup: {
+                    from: "turves",
+                    localField: "turf_id",
+                    foreignField: "turf_id",
+                    as: "turvesData"
                 }
-            ])
-               
+            },
+            {
+                $unwind: "$turvesData"
+            },
+            {
+                $project: {
 
-            res.status(200).json({ Announcements: Announcements });
-     
+                    // local collection (from)
+
+                    "turf_id": 1,
+                    "status": 1,
+                    "text": 1,
+                    "image": 1,
+                    "createdAt": 1,
+                    "updatedAt": 1,
+
+                    // foreign collection (to)
+
+                    "turfName": "$turvesData.registration_data.turfName",
+
+                    // "contactNumber": "$turfProfileData.registration_data.contactNumber",
+                    // "division": "$turfProfileData.registration_data.division",
+                    // "district": "$turfProfileData.registration_data.district",
+                    // "address": "$turfProfileData.registration_data.address",
+                }
+            }
+        ])
+
+
+        res.status(200).json({ Announcements: Announcements });
+
     } catch (error) {
         res.status(500).json({ error: "An error occurred while fetching announcements" });
     }
@@ -228,57 +230,46 @@ const getAllAnnouncements = async (req, res) => {
 const getAnnouncementInfoById = async (req, res) => {
     try {
         const { id } = req.body;
-        const profile = await Announcement.findOne({ _id: id });
-        res.status(200).json(profile);
+        const announcementInfo = await Announcement.aggregate([
+            {
+                $match: {
+                    _id: new mongoose.Types.ObjectId(id)
+                }
+            },
+            {
+                $lookup: {
+                    from: "turves",
+                    localField: "turf_id",
+                    foreignField: "turf_id",
+                    as: "turvesData"
+                }
+            },
+            {
+                $unwind: "$turvesData"
+            },
+            {
+                $project: {
+                    "turf_id": 1,
+                    "status": 1,
+                    "text": 1,
+                    "image": 1,
+                    "createdAt": 1,
+                    "updatedAt": 1,
+                    "turfName": "$turvesData.registration_data.turfName",
+                }
+            }
+        ]);
+
+        if (announcementInfo.length === 0) {
+            return res.status(404).json({ error: "Announcement not found for the given ID" });
+        }
+
+        res.status(200).json({ AnnouncementInfo: announcementInfo[0] });
     } catch (error) {
-        res.status(500).json({ error: "Internal server error" });
+        console.error(error);
+        res.status(500).json({ error: error.message });
     }
-}
-
-// const getAnnouncementInfoById = async (req, res) => {
-//     try {
-//         const { id } = req.body;
-//         let annId = mongoose.Types.ObjectId(id);
-//         const announcementInfo = await Announcement.aggregate([
-//             {
-//                 $match: {
-//                     _id: annId
-//                 }
-//             },
-//             {
-//                 $lookup: {
-//                     from: "turves",
-//                     localField: "turf_id",
-//                     foreignField: "turf_id",
-//                     as: "turvesData"
-//                 }
-//             },
-//             {
-//                 $unwind: "$turvesData"
-//             },
-//             {
-//                 $project: {
-//                     "turf_id": 1,
-//                     "status": 1,
-//                     "text": 1,
-//                     "image": 1,
-//                     "createdAt": 1,
-//                     "updatedAt": 1,
-//                     "turfName": "$turvesData.registration_data.turfName",
-//                 }
-//             }
-//         ]);
-
-//         if (announcementInfo.length === 0) {
-//             return res.status(404).json({ error: "Announcement not found for the given ID" });
-//         }
-
-//         res.status(200).json({ AnnouncementInfo: announcementInfo[0] });
-//     } catch (error) {
-//         console.error(error);
-//         res.status(500).json({ error: "Internal server error" });
-//     }
-// };
+};
 
 const updateAnnStatusById = async (req, res) => {
     try {
@@ -380,6 +371,59 @@ const deleteBanner = async (req, res) => {
 }
 
 
+const addCoupon = async (req, res) => {
+    try {
+        const { code, type, selectedTurf, startDate, endDate, slot, discountType, discount } = req.body;
+
+        const result = await couponModel.create(
+            { code: code, type: type, selectedTurf: selectedTurf, startDate: startDate, endDate: endDate, slot: slot, discountType: discountType, discount: discount },
+        );
+        res.json({
+            message: result,
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: error });
+    }
+};
+
+const getAllCoupons = async (req, res) => {
+    try {
+        const coupons = await couponModel.find();
+        res.status(200).json(coupons);
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error" });
+    }
+};
+
+
+const deleteCoupon = async (req, res) => {
+    try {
+        const { couponId } = req.body;
+
+        const result = await couponModel.deleteOne({ _id: couponId });
+        if (result.deletedCount === 1) {
+            res.status(200).json({
+                ok: true,
+                message: "Coupon deleted successfully",
+            });
+        } else {
+            res.status(404).json({
+                ok: false,
+                message: "Coupon not found",
+            });
+        }
+    } catch (error) {
+        console.error("Error deleting Coupon:", error);
+        res.status(500).json({
+            message: "Error deleting Coupon",
+            error: error.message,
+        });
+    }
+
+}
+
+
 module.exports = {
     registerAdminUser,
     loginAdminUser,
@@ -397,5 +441,9 @@ module.exports = {
     getUserInfoById,
     addBanner,
     getAllBanners,
-    deleteBanner
+    deleteBanner,
+    addCoupon,
+    getAllCoupons,
+    deleteCoupon
+
 };

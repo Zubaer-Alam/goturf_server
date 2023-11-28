@@ -18,7 +18,10 @@ const {
     getUserInfoById,
     addBanner,
     getAllBanners,
-    deleteBanner
+    deleteBanner,
+    addCoupon,
+    getAllCoupons,
+    deleteCoupon
 } = require("../controllers/admin.controller");
 
 const { logout } = require("../util");
@@ -45,5 +48,9 @@ router.post("/getMatchReqs", getMatchRequests);
 router.post("/addBanner", addBanner);
 router.post("/getAllBanners", getAllBanners);
 router.post("/deleteBanner", deleteBanner);
+
+router.post("/addCoupon", addCoupon);
+router.post("/getAllCoupons", getAllCoupons);
+router.post("/deleteCoupon", deleteCoupon);
 
 module.exports = router;
