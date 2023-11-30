@@ -21,7 +21,14 @@ const {
     deleteBanner,
     addCoupon,
     getAllCoupons,
-    deleteCoupon
+    deleteCoupon,
+    getAllTurfCount,
+    getAllApproveTurfCount,
+    getPendingAnnouncementCount,
+    getBookingCount,
+    getLastAddedTurfs,
+    getLastBookings,
+    getAllBookingHistory
 } = require("../controllers/admin.controller");
 
 const { logout } = require("../util");
@@ -52,5 +59,15 @@ router.post("/deleteBanner", deleteBanner);
 router.post("/addCoupon", addCoupon);
 router.post("/getAllCoupons", getAllCoupons);
 router.post("/deleteCoupon", deleteCoupon);
+
+router.post("/getAllTurfCount", getAllTurfCount);
+router.post("/getAllApproveTurfCount", getAllApproveTurfCount);
+router.post("/getPendingAnnouncementCount", getPendingAnnouncementCount);
+router.post("/getBookingCount", getBookingCount);
+
+router.post("/getLastAddedTurfs", getLastAddedTurfs);
+router.post("/getLastBookings", getLastBookings);
+
+router.post("/getAllBookingHistory", getAllBookingHistory);
 
 module.exports = router;

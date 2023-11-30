@@ -1,5 +1,6 @@
 const user = require("../models/user/user.model");
 const adminUser = require("../models/user/adminUser.model");
+const booking = require("../models/booking.model");
 const playerRequest = require("../models/user/playerRequest.model");
 const matchRequest = require("../models/user/matchRequest.model");
 const Turf = require("../models/turf/turfOwner.model");
@@ -71,6 +72,10 @@ const getAdminUsers = async (req, res) => {
         res.status(500).json({ error: "Internal server error" });
     }
 };
+
+
+
+
 
 const getAllTurfProfiles2 = async (req, res) => {
 
@@ -256,6 +261,7 @@ const getAnnouncementInfoById = async (req, res) => {
                     "createdAt": 1,
                     "updatedAt": 1,
                     "turfName": "$turvesData.registration_data.turfName",
+                    "turf_logo": "$turvesData.turf_logo",
                 }
             }
         ]);
@@ -287,7 +293,7 @@ const updateAnnStatusById = async (req, res) => {
 
 const getAllUsers = async (req, res) => {
     try {
-        const users = await user.find();
+        const users = await user.find().select('-password');
         res.status(200).json(users);
     } catch (error) {
         res.status(500).json({ error: "Internal server error" });
@@ -373,10 +379,13 @@ const deleteBanner = async (req, res) => {
 
 const addCoupon = async (req, res) => {
     try {
-        const { code, type, selectedTurf, startDate, endDate, slot, discountType, discount } = req.body;
+        const { code, type, selectedTurfs, startDate, endDate, slots, discountType, discount } = req.body;
+
+        const turfsArray = JSON.parse(selectedTurfs);
+        const slotsArray = JSON.parse(slots);
 
         const result = await couponModel.create(
-            { code: code, type: type, selectedTurf: selectedTurf, startDate: startDate, endDate: endDate, slot: slot, discountType: discountType, discount: discount },
+            { code: code, type: type, selectedTurfs: turfsArray, startDate: startDate, endDate: endDate, slots: slotsArray, discountType: discountType, discount: discount },
         );
         res.json({
             message: result,
@@ -388,40 +397,232 @@ const addCoupon = async (req, res) => {
 };
 
 const getAllCoupons = async (req, res) => {
+    const { page, perPage, filterOption } = req.body;
+    const pageNumber = parseInt(page) || 1;
+    const itemsPerPage = parseInt(perPage) || 9999999;
     try {
-        const coupons = await couponModel.find();
-        res.status(200).json(coupons);
+        if (filterOption === "") {
+            const coupons = await couponModel.find()
+                .sort({ createdAt: -1 })
+                .skip((pageNumber - 1) * itemsPerPage)
+                .limit(itemsPerPage);
+            res.status(200).json(coupons);
+        } else {
+            const coupons = await couponModel.find(
+                { type: filterOption }
+            )
+                .sort({ createdAt: -1 })
+                .skip((pageNumber - 1) * itemsPerPage)
+                .limit(itemsPerPage);
+            res.status(200).json(coupons);
+        }
+
     } catch (error) {
         res.status(500).json({ error: "Internal server error" });
     }
 };
 
 
+
 const deleteCoupon = async (req, res) => {
     try {
         const { couponId } = req.body;
+        await couponModel.deleteOne({ _id: couponId });
+        res.status(200).json({ message: "Coupon deleted successfully" });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+}
 
-        const result = await couponModel.deleteOne({ _id: couponId });
+
+//TODO DASHBOARD ENDPOINTS
+
+// count all turfs
+const getAllTurfCount = async (req, res) => {
+    try {
+        const totalTurfs = await Turf.countDocuments();
+        res.status(200).json(totalTurfs);
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error" });
+    }
+}
+
+
+// count all turfs but only approved one by aggregating
+
+const getAllApproveTurfCount = async (req, res) => {
+    try {
+        const totalTurfs = await Turf.aggregate([
+            {
+                $lookup: {
+                    from: "draftturfprofiles",
+                    localField: "turf_id",
+                    foreignField: "turf_id",
+                    as: "turfProfileData"
+                }
+            },
+            {
+                $unwind: "$turfProfileData"
+            },
+            {
+                $match: {
+                    "turfProfileData.status": "approved"
+                }
+            },
+            {
+                $count: "totalTurfs"
+            }
+        ])
+        res.status(200).json(totalTurfs[0].totalTurfs);
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error" });
+    }
+}
+
+
+//get pending announcement number
+
+const getPendingAnnouncementCount = async (req, res) => {
+    try {
+        const totalAnnouncements = await Announcement.aggregate([
+            {
+                $match: {
+                    status: "pending"
+                }
+            },
+            {
+                $count: "totalAnnouncements"
+            }
+        ])
+        res.status(200).json(totalAnnouncements[0].totalAnnouncements);
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error" });
+    }
+}
+
+const getBookingCount = async (req, res) => {
+    try {
+        const totalBookings = await booking.countDocuments()
+        res.status(200).json(totalBookings);
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error" });
+    }
+}
+
+// Last 10 Added Turf
+
+const getLastAddedTurfs = async (req, res) => {
+    try {
+        const totalTurfs = await Turf.aggregate([
+            {
+                $sort: {
+                    "turf_id": -1
+                }
+            },
+            {
+                $limit: 10
+            },
+
+        ])
+        res.status(200).json(totalTurfs);
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error" });
+    }
+}
+
+//Last 10 Booking
+
+const getLastBookings = async (req, res) => {
+    try {
+        const totalBookings = await booking.aggregate([
+            {
+                $sort: {
+                    "createdAt": -1
+                }
+            },
+            {
+                $limit: 10
+            }
+        ])
+        res.status(200).json(totalBookings);
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error" });
+    }
+};
+
+
+//make getAllBookingHistory filter by groundId, bookingDate, slotType
+
+const getAllBookingHistory = async (req, res) => {
+    try {
+        const { turf_id, bookingDate, slotType, month, year } = req.body;
+
+        if (!turf_id) throw Error("Select a turf first")
+
+        const query = { turf_id };
+
+        if (bookingDate) query.bookingDate = bookingDate
+        if (slotType) query.slotType = slotType
+
+        if (month && year) {
+            const startDate = new Date(year, month - 1, 2);
+            const endDate = new Date(year, month, 0); 
+            
+            startDate.setHours(0, 0, 0, 0);
+            endDate.setHours(23, 59, 59, 999);
+
+            query.bookingDate = {
+                $gte: startDate.toISOString().slice(0, 10),
+                $lte: endDate.toISOString().slice(0, 10)
+            };
+        }
+
+        // if (month && year) {
+        //     const targetDate = new Date(`${year}-${month}-01`);
+        //     const startDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), 2);
+        //     const endDate = new Date(targetDate.getFullYear(), targetDate.getMonth() + 1, 0);
+            // startDate.setHours(0, 0, 0, 0);
+            // endDate.setHours(23, 59, 59, 999);
+        //     query.bookingDate = { $gte: startDate.toISOString().slice(0, 10), $lte: endDate.toISOString().slice(0, 10) };
+        // }
+        const allBookings = await booking.find(query);
+        res.json({ allBookings });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+
+
+const deleteBooking = async (req, res) => {
+    try {
+        const { bookingId } = req.body;
+
+        const result = await booking.deleteOne({ _id: bookingId });
         if (result.deletedCount === 1) {
             res.status(200).json({
                 ok: true,
-                message: "Coupon deleted successfully",
+                message: "Booking deleted successfully",
             });
         } else {
             res.status(404).json({
                 ok: false,
-                message: "Coupon not found",
+                message: "Booking not found",
             });
         }
+
+
     } catch (error) {
-        console.error("Error deleting Coupon:", error);
+        console.error("Error deleting booking:", error);
         res.status(500).json({
-            message: "Error deleting Coupon",
+            message: "Error deleting booking",
             error: error.message,
         });
     }
 
 }
+
+
 
 
 module.exports = {
@@ -444,6 +645,13 @@ module.exports = {
     deleteBanner,
     addCoupon,
     getAllCoupons,
-    deleteCoupon
+    deleteCoupon,
 
+    getAllTurfCount,
+    getAllApproveTurfCount,
+    getPendingAnnouncementCount,
+    getBookingCount,
+    getLastAddedTurfs,
+    getLastBookings,
+    getAllBookingHistory
 };
