@@ -22,8 +22,14 @@ const draftTurfProfileSchema = new mongoose.Schema({
             groundWidth: { type: String },
             groundDes: { type: String },
             groundIMG: { type: [String] },
+            slot3Availability: { type: Boolean },
+            slot3Discount: { type: String },
 
             groundConfig: {
+                AdvanceDayPrice: { type: String },
+                AdvanceNightPrice: { type: String },
+                AdvanceEveningPrice: { type: String },
+
                 DayPrice: { type: String },
                 NightPrice: { type: String },
                 EveningPrice: { type: String },

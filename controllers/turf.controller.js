@@ -149,7 +149,7 @@ const getAllTurfsCount = async (req, res) => {
 }
 
 const getApprovedTurfs = async (req, res) => {
-    const { turfName, location, category, minPrice, maxPrice } = req.body;
+    const { turfName, location, division, district, category, minPrice, maxPrice } = req.body;
 
     try {
         const pipeline = [
@@ -178,6 +178,18 @@ const getApprovedTurfs = async (req, res) => {
         if (location) {
             pipeline.unshift({
                 $match: { "registration_data.address": { $regex: new RegExp(location, "i") } }
+            });
+        }
+
+        if (division) {
+            pipeline.unshift({
+                $match: { "registration_data.division": { $regex: new RegExp(division, "i") } }
+            });
+        }
+
+        if (district) {
+            pipeline.unshift({
+                $match: { "registration_data.district": { $regex: new RegExp(division, "i") } }
             });
         }
 
@@ -282,6 +294,10 @@ const getNearByTurfs = async (req, res) => {
             }
         });
 
+        pipeline.push({
+            $limit: 4
+        });
+
         const result = await Turf.aggregate(pipeline);
         res.status(200).json(result);
     } catch (error) {
@@ -322,9 +338,7 @@ const getFeaturedTurfs = async (req, res) => {
             }
         );
 
-        pipeline.push({
-            $limit: 4
-        });
+
 
         const result = await Turf.aggregate(pipeline);
 

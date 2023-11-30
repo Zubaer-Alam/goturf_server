@@ -15,9 +15,11 @@ const {
     bookingCount,
     getBookingsByUserId,
     bookingCountByTurfId,
+    updateBookingPayment,
 } = require("../controllers/booking.controller");
 
 router.post("/createBooking", createBooking)
+router.post("/updateBookingPayment", updateBookingPayment)
 router.post("/updateBookingPaidAmmount", updateBookingPaidAmmount)
 router.post("/bookedSlotList", bookedSlotList)
 router.post("/getAllTurfBookingById", getAllTurfBookingById)

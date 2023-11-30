@@ -422,6 +422,27 @@ const getAllCoupons = async (req, res) => {
     }
 };
 
+const getAllCouponsByTurfidAndSlots = async (req, res) => {
+    const { turf_id, slotsValue, bookingDate } = req.body;
+    const parsedSlots = JSON.parse(slotsValue);
+    try {
+        const coupons = await couponModel.find({
+            $or: [
+                { 'selectedTurfs.value': turf_id },
+                { 'type': '1' }
+            ],
+            'slots.value': { $all: parsedSlots.map(slot => slot.startTime + ' - ' + slot.endTime) },
+            'startDate': { $lte: bookingDate },
+            'endDate': { $gte: bookingDate }
+        });
+
+        res.status(200).json({ coupons });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Internal server error" });
+    }
+};
+
 
 
 const deleteCoupon = async (req, res) => {
@@ -566,8 +587,8 @@ const getAllBookingHistory = async (req, res) => {
 
         if (month && year) {
             const startDate = new Date(year, month - 1, 2);
-            const endDate = new Date(year, month, 0); 
-            
+            const endDate = new Date(year, month, 0);
+
             startDate.setHours(0, 0, 0, 0);
             endDate.setHours(23, 59, 59, 999);
 
@@ -581,8 +602,8 @@ const getAllBookingHistory = async (req, res) => {
         //     const targetDate = new Date(`${year}-${month}-01`);
         //     const startDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), 2);
         //     const endDate = new Date(targetDate.getFullYear(), targetDate.getMonth() + 1, 0);
-            // startDate.setHours(0, 0, 0, 0);
-            // endDate.setHours(23, 59, 59, 999);
+        // startDate.setHours(0, 0, 0, 0);
+        // endDate.setHours(23, 59, 59, 999);
         //     query.bookingDate = { $gte: startDate.toISOString().slice(0, 10), $lte: endDate.toISOString().slice(0, 10) };
         // }
         const allBookings = await booking.find(query);
@@ -645,6 +666,7 @@ module.exports = {
     deleteBanner,
     addCoupon,
     getAllCoupons,
+    getAllCouponsByTurfidAndSlots,
     deleteCoupon,
 
     getAllTurfCount,

@@ -48,7 +48,7 @@ const getFormData = async (req, res) => {
 
 const createBooking = async (req, res) => {
   try {
-    const { turf_id, customerName, customerMobile, groundId, groundName, sportsType, bookingDate, slotType, slotPrice, slots, payable, bookingMethod } = req.body;
+    const { turf_id, customerName, customerMobile, groundId, groundName, sportsType, bookingDate, slotType, slotPrice, slots, payable, bookingMethod, user_id } = req.body;
 
     const existingBooking = await booking.findOne({
       turf_id,
@@ -66,6 +66,7 @@ const createBooking = async (req, res) => {
 
     const BookingObject = {
       turf_id,
+      user_id,
       customerName,
       customerMobile,
       groundId,
@@ -82,6 +83,7 @@ const createBooking = async (req, res) => {
     const result = await booking.create(BookingObject);
 
     res.json({
+      orderID: result._id,
       message: "Booking successfully created",
       ok: true,
     });
@@ -102,6 +104,37 @@ const updateBookingPaidAmmount = async (req, res) => {
     const result = await booking.findOneAndUpdate(
       { _id: bookingId },
       { $set: { "payable.paidAmmount": paidAmmount } },
+      { upsert: true, new: false }
+    );
+
+    if (!result) {
+      return res.status(404).json({
+        message: "Booking not found",
+        ok: false,
+      });
+    }
+
+    res.json({
+      message: "Paid amount successfully updated",
+      ok: true
+    });
+  } catch (error) {
+    console.error("Error updating booking:", error);
+    res.status(500).json({
+      message: "Error updating booking",
+      error: error.message,
+    });
+  }
+};
+
+const updateBookingPayment = async (req, res) => {
+  try {
+    const { bookingId, payable } = req.body;
+
+
+    const result = await booking.findOneAndUpdate(
+      { _id: bookingId },
+      { $set: { "payable": JSON.parse(payable) } },
       { upsert: true, new: false }
     );
 
@@ -223,7 +256,8 @@ const getBookingsByTurfId = async (req, res) => {
 const getBookingsByUserId = async (req, res) => {
   const { user_id } = req.body
   try {
-    const bookings = await booking.find({ user_id });
+    const bookings = await booking.find({ user_id, "payable.subTotal": { $ne: '0' } }).sort({ createdAt: -1 });
+
     res.status(200).json({ bookings })
   } catch (error) {
     res.status(500).json({ message: "Internal Server Error" })
@@ -351,6 +385,7 @@ const bookingCountByTurfId = async (req, res) => {
 module.exports = {
   getFormData,
   createBooking,
+  updateBookingPayment,
   updateBookingPaidAmmount,
   bookedSlotList,
   getAllTurfBookingById,

@@ -28,7 +28,8 @@ const {
     getBookingCount,
     getLastAddedTurfs,
     getLastBookings,
-    getAllBookingHistory
+    getAllBookingHistory,
+    getAllCouponsByTurfidAndSlots
 } = require("../controllers/admin.controller");
 
 const { logout } = require("../util");
@@ -58,6 +59,7 @@ router.post("/deleteBanner", deleteBanner);
 
 router.post("/addCoupon", addCoupon);
 router.post("/getAllCoupons", getAllCoupons);
+router.post("/getAllCouponsByTurfidAndSlots", getAllCouponsByTurfidAndSlots);
 router.post("/deleteCoupon", deleteCoupon);
 
 router.post("/getAllTurfCount", getAllTurfCount);

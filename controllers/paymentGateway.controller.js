@@ -1,4 +1,6 @@
-const { createPayment, executePayment, queryPayment, searchTransaction, refundTransaction } = require('bkash-payment')
+const { createPayment, executePayment, queryPayment, searchTransaction, refundTransaction } = require('bkash-payment');
+const transactionHistoryModel = require('../models/transaction/transactionHistory.model');
+const bookingModel = require('../models/booking.model');
 
 
 const bkashConfig = {
@@ -11,12 +13,13 @@ const bkashConfig = {
 
 const checkout = async (req, res) => {
   try {
-    const { amount, callbackURL, orderID, reference } = req.body
+    const { amount, orderID, reference } = req.body
+    const callbackURL = `https://server.goturfbd.com/payment/bkash-callback?orderID=${encodeURIComponent(orderID)}&reference=${encodeURIComponent(reference)}`;
     const paymentDetails = {
-      amount: amount || 1,
-      callbackURL: callbackURL || 'https://server.goturfbd.com/payment/bkash-callback',
-      orderID: orderID || 'Booking_101',
-      reference: reference || 'Go-Turf'
+      amount: amount,
+      callbackURL: callbackURL || `https://server.goturfbd.com/payment/bkash-callback`,
+      orderID: orderID,
+      reference: reference
     }
     const result = await createPayment(bkashConfig, paymentDetails)
     res.send(result)
@@ -27,7 +30,7 @@ const checkout = async (req, res) => {
 
 const callback = async (req, res) => {
   try {
-    const { status, paymentID } = req.query
+    const { status, paymentID, orderID, reference } = req.query
     let result
     let response = {
       statusCode: '4000',
@@ -38,6 +41,17 @@ const callback = async (req, res) => {
     if (result?.transactionStatus === 'Completed') {
       // payment success 
 
+      const transactionResult = await transactionHistoryModel.create(result);
+
+      const updatePaidAmount = await bookingModel.findOneAndUpdate(
+        {
+          _id: orderID
+        },
+
+        { $set: { 'payable.paidAmmount': result?.amount } },
+
+      );
+
 
     }
     if (result) response = {
@@ -45,7 +59,7 @@ const callback = async (req, res) => {
       statusMessage: `Your Payment is ${result?.statusMessage}`
     }
 
-    // res.send(response)
+
     res.redirect(`https://goturfbd.com/paymentStatus?statusCode=${response.statusCode}&statusMessage=${response.statusMessage}`);
 
   } catch (e) {

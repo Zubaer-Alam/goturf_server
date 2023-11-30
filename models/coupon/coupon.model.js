@@ -3,10 +3,10 @@ const mongoose = require("mongoose")
 const couponSchema = mongoose.Schema({
     code: { type: String },
     type: { type: String },
-    selectedTurf: { type: String },
+    selectedTurfs:{ type: [] },
     startDate: { type: String },
     endDate: { type: String },
-    slot: { type: String },
+    slots: { type: []},
     discountType: { type: String },
     discount: { type: String }
 })
