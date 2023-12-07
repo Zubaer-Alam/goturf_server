@@ -431,12 +431,12 @@ const getAllCouponsByTurfidAndSlots = async (req, res) => {
                 { 'selectedTurfs.value': turf_id },
                 { 'type': '1' }
             ],
-            'slots.value': { $all: parsedSlots.map(slot => slot.startTime + ' - ' + slot.endTime) },
+            'slots.value': { $all: parsedSlots.map(slot => `${slot.startTime} - ${slot.endTime}`) },
             'startDate': { $lte: bookingDate },
             'endDate': { $gte: bookingDate }
         });
 
-        res.status(200).json({ coupons });
+        res.status(200).json({ coupons, parsedSlots: parsedSlots.map(slot => `${slot.startTime} - ${slot.endTime}`) });
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: "Internal server error" });

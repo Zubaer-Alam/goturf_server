@@ -16,6 +16,8 @@ const {
     getBookingsByUserId,
     bookingCountByTurfId,
     updateBookingPayment,
+    monthlyIncome,
+    getYearlyAmount,
 } = require("../controllers/booking.controller");
 
 router.post("/createBooking", createBooking)
@@ -29,6 +31,8 @@ router.post("/getBookingsByTurfId", getBookingsByTurfId);
 router.post("/getBookingsByUserId", getBookingsByUserId)
 router.post("/daily", daily);
 router.post("/monthly", monthly);
+router.post("/monthlyIncome", monthlyIncome);
+router.post("/getYearlyAmount", getYearlyAmount);
 router.post("/bookingCount", bookingCount);
 router.post("/bookingCountByTurfId", bookingCountByTurfId);
 

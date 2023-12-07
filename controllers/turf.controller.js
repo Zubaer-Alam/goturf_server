@@ -5,6 +5,7 @@ const Review = require("../models/turf/review.model")
 const turfExpense = require("../models/turf/turfExpense.model")
 const { createToken, uploadFile } = require("../util");
 const draftTurfProfileModel = require("../models/turf/draftTurfProfile.model");
+const Booking = require("../models/booking.model")
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const validator = require("validator");
@@ -211,9 +212,9 @@ const getApprovedTurfs = async (req, res) => {
                     "profile.grounds": {
                         $elemMatch: {
                             $or: [
-                                { "groundConfig.DayPrice": { $gte: minPrice, $lte: maxPrice } },
-                                { "groundConfig.NightPrice": { $gte: minPrice, $lte: maxPrice } },
-                                { "groundConfig.EveningPrice": { $gte: minPrice, $lte: maxPrice } }
+                                { "groundConfig.DayPrice": { $gte: String(minPrice), $lte: String(maxPrice) } },
+                                { "groundConfig.NightPrice": { $gte: String(minPrice), $lte: String(maxPrice) } },
+                                { "groundConfig.EveningPrice": { $gte: String(minPrice), $lte: String(maxPrice) } },
                             ]
                         }
                     }
@@ -430,7 +431,7 @@ const getTurfInfo = async (req, res) => {
             "-registration_data.password"
         );
         const turfProfile = await TurfProfile.findOne({ turf_id }).select(
-            "status"
+            "status disableBookingDate isFeatured"
         );
         return res.status(200).json({ turf, turfProfile });
     } catch (error) {
@@ -773,7 +774,7 @@ const monthlyExpense = async (req, res) => {
             if (expense.amount) amount += parseFloat(expense.amount);
         }
 
-        return res.status(200).json({ amount });
+        return res.status(200).json({ amount,expenses });
     } catch (error) {
         return res.status(500).json({ error: "Server Error" });
     }
@@ -966,6 +967,41 @@ const updateContactNumber = async (req, res) => {
 };
 
 
+const toggleBooking = async (req, res) => {
+    const { turf_id, startDate, endDate } = req.body;
+
+    try {
+
+        const result = await TurfProfile.findOneAndUpdate(
+            { turf_id },
+            { $set: { 'disableBookingDate': { startDate, endDate } } },
+            { upsert: true, new: true }
+        );
+
+
+
+        res.status(200).json({ ok: true, message: 'Booking slot reversed' });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to reverse booking availability', message: error });
+    }
+};
+
+const deleteTurf = async (req, res) => {
+    const { turf_id } = req.body;
+
+    try {
+        await Turf.deleteMany({ turf_id });
+        await TurfProfile.deleteMany({ turf_id });
+        await Announcement.deleteMany({ turf_id });
+        await Review.deleteMany({ turf_id });
+        await turfExpense.deleteMany({ turf_id });
+        await Booking.deleteMany({turf_id});
+
+        res.status(200).json({ message: "Documents removed successfully" });
+    } catch (error) {
+        res.status(500).json({ error: "Error removing documents" });
+    }
+}
 
 
 
@@ -1009,5 +1045,7 @@ module.exports = {
     monthlyExpense,
     getTurfExpenses,
     changePassword,
-    updateContactNumber
+    updateContactNumber,
+    toggleBooking,
+    deleteTurf
 };

@@ -1,4 +1,5 @@
 const booking = require("../models/booking.model");
+const turfExpenseModel = require("../models/turf/turfExpense.model");
 const TurfProfile = require("../models/turf/turfProfile.model");
 
 const getFormData = async (req, res) => {
@@ -253,16 +254,120 @@ const getBookingsByTurfId = async (req, res) => {
   }
 }
 
-const getBookingsByUserId = async (req, res) => {
-  const { user_id } = req.body
-  try {
-    const bookings = await booking.find({ user_id, "payable.subTotal": { $ne: '0' } }).sort({ createdAt: -1 });
+const getYearlyAmount = async (req, res) => {
+  const { turf_id, year } = req.body;
 
-    res.status(200).json({ bookings })
+  try {
+    const startDate = `${year}-01-01`;
+    const endDate =`${year}-12-31`
+
+    const bookings = await booking.find({
+      turf_id,
+      bookingDate: {
+        $gte: startDate,
+        $lte: endDate,
+      },
+    });
+
+    const expense = await turfExpenseModel.find({
+      turf_id,
+      date: {
+        $gte: startDate,
+        $lte: endDate,
+      },
+    });
+
+    const monthlyPaidAmounts = {};
+    const monthlyExpenseAmounts = {};
+
+    bookings.forEach((booking) => {
+      const month = new Date(booking.bookingDate).getMonth() + 1;
+      const paidAmount = parseFloat(booking.payable.paidAmmount);
+
+      if (!monthlyPaidAmounts[month]) {
+        monthlyPaidAmounts[month] = 0;
+      }
+
+      monthlyPaidAmounts[month] += paidAmount;
+    });
+
+    expense.forEach((booking) => {
+      const month = new Date(booking.date).getMonth() + 1;
+      const expenseAmount = parseFloat(booking.amount);
+
+      if (!monthlyExpenseAmounts[month]) {
+        monthlyExpenseAmounts[month] = 0;
+      }
+
+      monthlyExpenseAmounts[month] += expenseAmount;
+    });
+
+    res.status(200).json({ monthlyPaidAmounts,monthlyExpenseAmounts});
   } catch (error) {
-    res.status(500).json({ message: "Internal Server Error" })
+    console.error(error);
+    res.status(500).json({ message: "Internal Server Error" });
   }
-}
+};
+
+
+const getBookingsByUserId = async (req, res) => {
+  const { user_id } = req.body;
+
+  const page = parseInt(req.query.page) || 1;
+  const pageSize = parseInt(req.query.pageSize) || 10; 
+  const skip = (page - 1) * pageSize;
+
+  try {
+    const bookings = await booking.aggregate([
+      {
+        $match: {
+          user_id,
+          "payable.subTotal": { $ne: '0' }
+        }
+      },
+      {
+        $lookup: {
+          from: "turves",
+          localField: "turf_id",
+          foreignField: "turf_id",
+          as: "turf"
+        }
+      },
+      {
+        $unwind: "$turf"
+      },
+      {
+        $addFields: {
+          "turfName": "$turf.registration_data.turfName",
+        }
+      },
+      {
+        $project: {
+          "createdAt": 0,
+          "updatedAt": 0,
+          "turf": 0,
+          "_id": 0,
+          "__v": 0,
+        }
+      },
+      {
+        $sort: {
+          createdAt: -1
+        }
+      },
+      {
+        $skip: skip
+      },
+      {
+        $limit: pageSize
+      }
+    ]);
+
+    res.status(200).json({ bookings });
+  } catch (error) {
+    res.status(500).json({ message: "Error while fetching bookings", error: error.message });
+  }
+};
 
 const daily = async (req, res) => {
   try {
@@ -312,6 +417,41 @@ const monthly = async (req, res) => {
     // }
 
     return res.status(200).json({ bookings });
+  } catch (error) {
+    return res.status(500).json({ error: "Server Error" });
+  }
+};
+
+const monthlyIncome = async (req, res) => {
+  const { month, year, turf_id } = req.body
+
+  try {
+    targetDate = new Date(`${year}-${month}-01`);
+    let startDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), 2);
+    let endDate = new Date(targetDate.getFullYear(), targetDate.getMonth() + 1, 0);
+
+    startDate.setHours(0, 0, 0, 0);
+    endDate.setHours(23, 59, 59, 999);
+
+    // return res.status(200).json({ startDate: startDate.toISOString().slice(0, 10), endDate: endDate.toISOString().slice(0, 10) })
+
+    if ((month && year) && (targetDate.getMonth() + 1 !== parseInt(month) || targetDate.getFullYear() !== parseInt(`${year}`))) {
+      return res.status(401).json({ message: "Invalid Month and Year combination" });
+    }
+
+    const bookings = await booking.find({
+      turf_id,
+      bookingDate: { $gte: startDate.toISOString().slice(0, 10), $lte: endDate.toISOString().slice(0, 10) }
+    });
+
+    let totalPaidAmount = 0;
+    for (const booking of bookings) {
+      if (booking.payable && booking.payable.paidAmmount) {
+        totalPaidAmount += parseFloat(booking.payable.paidAmmount);
+      }
+    }
+
+    return res.status(200).json({ totalPaidAmount });
   } catch (error) {
     return res.status(500).json({ error: "Server Error" });
   }
@@ -393,6 +533,8 @@ module.exports = {
   getBookingsByTurfId,
   getBookingsByUserId,
   daily, monthly,
+  monthlyIncome,
   bookingCount,
+  getYearlyAmount,
   bookingCountByTurfId,
 };
