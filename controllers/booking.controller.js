@@ -49,7 +49,11 @@ const getFormData = async (req, res) => {
 
 const createBooking = async (req, res) => {
   try {
-    const { turf_id, customerName, customerMobile, groundId, groundName, sportsType, bookingDate, slotType, slotPrice, slots, payable, bookingMethod, user_id } = req.body;
+    const { turf_id, 
+      customerName, customerMobile, 
+      groundId, groundName, 
+      sportsType, bookingDate, 
+      slotType, slotPrice, slots, payable, bookingMethod, user_id } = req.body;
 
     const existingBooking = await booking.findOne({
       turf_id,
@@ -219,16 +223,12 @@ const getAllTurfBookingById = async (req, res) => {
   try {
     const { turf_id, groundId, bookingDate, slotType } = req.body;
 
-
-
     const allTurfBooking = await booking.find({
       turf_id,
       groundId,
       bookingDate,
       slotType
     });
-
-
 
     res.json({
       message: "Booked slots retrieved successfully",
@@ -259,7 +259,7 @@ const getYearlyAmount = async (req, res) => {
 
   try {
     const startDate = `${year}-01-01`;
-    const endDate =`${year}-12-31`
+    const endDate = `${year}-12-31`
 
     const bookings = await booking.find({
       turf_id,
@@ -302,67 +302,73 @@ const getYearlyAmount = async (req, res) => {
       monthlyExpenseAmounts[month] += expenseAmount;
     });
 
-    res.status(200).json({ monthlyPaidAmounts,monthlyExpenseAmounts});
+    res.status(200).json({ monthlyPaidAmounts, monthlyExpenseAmounts });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Internal Server Error" });
   }
 };
 
-
 const getBookingsByUserId = async (req, res) => {
   const { user_id } = req.body;
 
   const page = parseInt(req.query.page) || 1;
-  const pageSize = parseInt(req.query.pageSize) || 10; 
+  const pageSize = parseInt(req.query.pageSize) || 10;
   const skip = (page - 1) * pageSize;
 
   try {
     const bookings = await booking.aggregate([
-      {
-        $match: {
-          user_id,
-          "payable.subTotal": { $ne: '0' }
-        }
-      },
+      { $match: { user_id, "payable.subTotal": { $ne: '0' } } },
       {
         $lookup: {
           from: "turves",
           localField: "turf_id",
           foreignField: "turf_id",
-          as: "turf"
-        }
+          as: "turf",
+        },
       },
       {
-        $unwind: "$turf"
+        $unwind: "$turf",
       },
       {
         $addFields: {
-          "turfName": "$turf.registration_data.turfName",
-        }
+          turfName: "$turf.registration_data.turfName",
+          turf_logo: "$turf.turf_logo",
+          turf_cover: "$turf.cover_photo",
+        },
       },
       {
         $project: {
-          "createdAt": 0,
-          "updatedAt": 0,
-          "turf": 0,
-          "_id": 0,
-          "__v": 0,
-        }
+          isDeletable: {
+            $cond: {
+              if: { $gt: ["$deadline", "$$NOW"] },
+              then: true,
+              else: false,
+            },
+          },
+          turf_id: 1,
+          user_id: 1,
+          customerName: 1,
+          customerMobile: 1,
+          groundId: 1,
+          groundName: 1,
+          sportsType: 1,
+          bookingDate: 1,
+          slotType: 1,
+          slotPrice: 1,
+          slots: 1,
+          payable: 1,
+          bookingMethod: 1,
+          booking_id: 1,
+          turfName: 1,
+          turf_logo: 1,
+          turf_cover: 1,
+        },
       },
-      {
-        $sort: {
-          createdAt: -1
-        }
-      },
-      {
-        $skip: skip
-      },
-      {
-        $limit: pageSize
-      }
+      { $sort: { createdAt: -1 } },
+      { $skip: skip },
+      { $limit: pageSize }
     ]);
-
     res.status(200).json({ bookings });
   } catch (error) {
     res.status(500).json({ message: "Error while fetching bookings", error: error.message });
@@ -520,7 +526,6 @@ const bookingCountByTurfId = async (req, res) => {
     return res.status(500).json({ error: "Server Error" });
   }
 };
-
 
 module.exports = {
   getFormData,
