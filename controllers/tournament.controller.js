@@ -223,9 +223,11 @@ const getTournamentInfoById = async (req, res) => {
 
 const registerTeam = async (req, res) => {
     const { tournament_id, user_id, name, team_location, team_captain, members_main, members_subs, contact_number } = req.body;
+
+
     try {
-        const tournament = await Tournament.findOne({ tournament_id });
-        if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
+        // const tournament = await Tournament.findOne({ tournament_id });
+        // if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
 
         const exists = await Registration.findOne({ tournament_id, user_id })
         if (exists) return res.status(200).json({ ok: false, message: "Team Registered Already" })
@@ -235,11 +237,13 @@ const registerTeam = async (req, res) => {
 
         // if (members_main.length > parseInt(teamSize))
         //     return res.status(400).json({ error: `Invalid number of team members. Expected ${teamSize} members.` });
+        const team_logo = await uploadFile(req.files.team_logo, "image")
 
         const newRegistration = new Registration({
             tournament_id,
             user_id,
             team: {
+                logo: team_logo,
                 name,
                 location: team_location,
                 captain: team_captain,
@@ -268,21 +272,18 @@ const getRegisteredTeamsByTournamentId = async (req, res) => {
     }
 }
 
-const upsertMatch = async (req, res) => {
+const createMatch = async (req, res) => {
     const {
         tournament_id,
         team_left,
         team_right,
-        score_left,
-        score_right,
         segment,
         date,
         time
     } = req.body;
 
     try {
-        const query = { tournament_id };
-        const update = {
+        const insert = {
             tournament_id,
             segment,
             date,
@@ -292,24 +293,112 @@ const upsertMatch = async (req, res) => {
                 right: team_right
             },
             score: {
-                left: score_left,
-                right: score_right
-            }
+                left: 0,
+                right: 0
+            },
         };
 
-        const options = {
-            upsert: true,
-            new: true,
-            setDefaultsOnInsert: true
-        };
-
-        const newMatch = await Match.findOneAndUpdate(query, update, options);
+        const newMatch = await Match.create(insert);
 
         return res.status(201).json({ message: 'Match added successfully', match: newMatch });
     } catch (error) {
         return res.status(500).json({ error: 'Failed to add match', message: error.message });
     }
 };
+
+const updateMatch = async (req, res) => {
+    const { tournament_id, match_id, team_left, team_right, date, time } = req.body
+    try {
+        await Match.findOneAndUpdate(
+            { tournament_id, match_id },
+            {
+                date,
+                time,
+                team: {
+                    left: team_left,
+                    right: team_right
+                }
+            },
+            { upsert: false })
+        res.status(200).json({ message: "Match update success" })
+    } catch (error) {
+        res.status(500).json({ message: "Error occured while updating match", error: error.message })
+    }
+}
+
+const getMatches = async (req, res) => {
+    const { tournament_id } = req.body
+    try {
+        const matches = await Match.aggregate([
+            {
+                $match: { tournament_id }
+            },
+            {
+                $lookup: {
+                    from: "tournamentregistrations",
+                    let: {
+                        leftTeamId: { $toObjectId: "$team.left" },
+                        rightTeamId: { $toObjectId: "$team.right" }
+                    },
+                    pipeline: [
+                        {
+                            $match: {
+                                $expr: {
+                                    $or: [
+                                        { $eq: ["$_id", "$$leftTeamId"] },
+                                        { $eq: ["$_id", "$$rightTeamId"] }
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            $project: {
+                                _id: 0,
+                                team: "$$ROOT" // Include all fields from the joined collection
+                            }
+                        }
+                    ],
+                    as: "teamData"
+                }
+            },
+            {
+                $addFields: {
+                    teamData: {
+                        $map: {
+                            input: "$teamData",
+                            as: "team",
+                            in: "$$team.team"
+                        }
+                    }
+                }
+            },
+            {
+                $project: { "teamData._id": 0 }
+            },
+            {
+                $addFields: {
+                    "team.left_logo": { $arrayElemAt: ["$teamData.team.logo", 0] },
+                    "team.left_name": { $arrayElemAt: ["$teamData.team.name", 0] },
+                    "team.right_logo": { $arrayElemAt: ["$teamData.team.logo", 1] },
+                    "team.right_name": { $arrayElemAt: ["$teamData.team.name", 1] }
+                }
+            },
+            {
+                $unset: "teamData"
+            },
+            {
+                $project: {
+                    "team.left": 0,
+                    "team.right":0
+                }
+            }
+        ])
+        if (!matches) return res.status(401).json({ message: "No matches for this tournament" })
+        res.status(200).json({ matches })
+    } catch (error) {
+        res.status(500).json({ message: "Error occured while fetching matches", error: error.message })
+    }
+}
 
 module.exports = {
     createTournament,
@@ -324,5 +413,5 @@ module.exports = {
     getTournamentInfoById,
     registerTeam,
     getRegisteredTeamsByTournamentId,
-    upsertMatch
+    createMatch, updateMatch, getMatches
 };
