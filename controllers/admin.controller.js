@@ -13,7 +13,6 @@ const bannerModel = require("../models/banner/banner.model");
 const couponModel = require("../models/coupon/coupon.model");
 const mongoose = require("mongoose")
 
-
 const loginAdminUser = async (req, res) => {
     const { number, password } = req.body;
     try {
@@ -530,6 +529,15 @@ const getBookingCount = async (req, res) => {
     }
 }
 
+const getBookingsFlaggedForDeletion = async (req, res) => {
+    try {
+        const bookings = await booking.find({ deletionStatus: true })
+        res.status(200).json(bookings)
+    } catch (error) {
+        res.status(500).json({ message: "Error occured while fetching bookings" })
+    }
+}
+
 // Last 10 Added Turf
 
 const getLastAddedTurfs = async (req, res) => {
@@ -613,39 +621,22 @@ const getAllBookingHistory = async (req, res) => {
     }
 };
 
-
-
 const deleteBooking = async (req, res) => {
     try {
-        const { bookingId } = req.body;
+        const { _id } = req.body;
 
-        const result = await booking.deleteOne({ _id: bookingId });
-        if (result.deletedCount === 1) {
-            res.status(200).json({
-                ok: true,
-                message: "Booking deleted successfully",
-            });
-        } else {
-            res.status(404).json({
-                ok: false,
-                message: "Booking not found",
-            });
-        }
+        await booking.aggregate([
+            { $match: { _id: new mongoose.Types.ObjectId(_id) } },
+            { $unset: "deletionStatus" },
+            { $merge: { into: 'deletedBookings' } }
+        ]);
+        await booking.deleteOne({ _id });
 
-
+        res.status(200).json({ message: 'Booking deleted and transferred to deletedBookings collection' });
     } catch (error) {
-        console.error("Error deleting booking:", error);
-        res.status(500).json({
-            message: "Error deleting booking",
-            error: error.message,
-        });
+        res.status(500).json({ message: 'Error deleting booking', error: error.message });
     }
-
-}
-
-
-
-
+};
 module.exports = {
     registerAdminUser,
     loginAdminUser,
@@ -673,7 +664,9 @@ module.exports = {
     getAllApproveTurfCount,
     getPendingAnnouncementCount,
     getBookingCount,
+    getBookingsFlaggedForDeletion,
     getLastAddedTurfs,
     getLastBookings,
-    getAllBookingHistory
+    getAllBookingHistory,
+    deleteBooking
 };

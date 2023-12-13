@@ -29,7 +29,9 @@ const {
     getLastAddedTurfs,
     getLastBookings,
     getAllBookingHistory,
-    getAllCouponsByTurfidAndSlots
+    getAllCouponsByTurfidAndSlots,
+    getBookingsFlaggedForDeletion,
+    deleteBooking
 } = require("../controllers/admin.controller");
 
 const { logout } = require("../util");
@@ -71,5 +73,7 @@ router.post("/getLastAddedTurfs", getLastAddedTurfs);
 router.post("/getLastBookings", getLastBookings);
 
 router.post("/getAllBookingHistory", getAllBookingHistory);
+router.post("/getBookingsFlaggedForDeletion", getBookingsFlaggedForDeletion);
+router.post("/deleteBooking", deleteBooking);
 
 module.exports = router;
