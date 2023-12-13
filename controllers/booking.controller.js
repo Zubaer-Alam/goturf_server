@@ -49,10 +49,10 @@ const getFormData = async (req, res) => {
 
 const createBooking = async (req, res) => {
   try {
-    const { turf_id, 
-      customerName, customerMobile, 
-      groundId, groundName, 
-      sportsType, bookingDate, 
+    const { turf_id,
+      customerName, customerMobile,
+      groundId, groundName,
+      sportsType, bookingDate,
       slotType, slotPrice, slots, payable, bookingMethod, user_id } = req.body;
 
     const existingBooking = await booking.findOne({
@@ -227,7 +227,7 @@ const getAllTurfBookingById = async (req, res) => {
       turf_id,
       groundId,
       bookingDate,
-      slotType
+      slotType,
     });
 
     res.json({
@@ -236,7 +236,6 @@ const getAllTurfBookingById = async (req, res) => {
       ok: true,
     });
   } catch (error) {
-    console.error("Error creating booking:", error);
     res.status(500).json({
       message: "Error creating booking",
       error: error.message,
@@ -245,7 +244,7 @@ const getAllTurfBookingById = async (req, res) => {
 };
 
 const getBookingsByTurfId = async (req, res) => {
-  const { turf_id } = req.body
+  const { turf_id, deletionStatus } = req.body
   try {
     const bookings = await booking.find({ turf_id });
     res.status(200).json({ bookings })
@@ -527,6 +526,19 @@ const bookingCountByTurfId = async (req, res) => {
   }
 };
 
+const requestBookingDeletion = async (req, res) => {
+  const { booking_id } = req.body
+  try {
+    await booking.updateOne(
+      { _id: booking_id },
+      { $set: { deletionStatus: true } }
+    )
+    res.status(200).json({ message: "Your request for deletion of selected booking has been submitted. Pending approval" })
+  } catch (error) {
+    res.status(500).json({ message: 'Error deleting booking', error: error.message });
+  }
+}
+
 module.exports = {
   getFormData,
   createBooking,
@@ -537,6 +549,7 @@ module.exports = {
   deleteBooking,
   getBookingsByTurfId,
   getBookingsByUserId,
+  requestBookingDeletion,
   daily, monthly,
   monthlyIncome,
   bookingCount,

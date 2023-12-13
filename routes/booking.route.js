@@ -15,6 +15,7 @@ const {
     bookingCount,
     getBookingsByUserId,
     bookingCountByTurfId,
+    requestBookingDeletion,
     updateBookingPayment,
     monthlyIncome,
     getYearlyAmount,
@@ -28,7 +29,8 @@ router.post("/getAllTurfBookingById", getAllTurfBookingById)
 router.post("/deleteBooking", deleteBooking)
 router.post("/getFormData", getFormData);
 router.post("/getBookingsByTurfId", getBookingsByTurfId);
-router.post("/getBookingsByUserId", getBookingsByUserId)
+router.post("/getBookingsByUserId", getBookingsByUserId);
+router.post("/requestBookingDeletion", requestBookingDeletion);
 router.post("/daily", daily);
 router.post("/monthly", monthly);
 router.post("/monthlyIncome", monthlyIncome);
