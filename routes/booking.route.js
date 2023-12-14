@@ -10,6 +10,8 @@ const {
     getAllTurfBookingById,
     updateBookingPaidAmmount,
     deleteBooking,
+    getDeletedBookingsByUserId,
+    getDeletedBookingsByTurfId,
     getBookingsByTurfId,
     daily, monthly,
     bookingCount,
@@ -28,8 +30,12 @@ router.post("/bookedSlotList", bookedSlotList)
 router.post("/getAllTurfBookingById", getAllTurfBookingById)
 router.post("/deleteBooking", deleteBooking)
 router.post("/getFormData", getFormData);
+
 router.post("/getBookingsByTurfId", getBookingsByTurfId);
 router.post("/getBookingsByUserId", getBookingsByUserId);
+router.post("/getDeletedBookingsByTurfId", getDeletedBookingsByTurfId);
+router.post("/getDeletedBookingsByUserId", getDeletedBookingsByUserId);
+
 router.post("/requestBookingDeletion", requestBookingDeletion);
 router.post("/daily", daily);
 router.post("/monthly", monthly);

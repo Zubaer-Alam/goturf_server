@@ -1,6 +1,7 @@
 const booking = require("../models/booking.model");
 const turfExpenseModel = require("../models/turf/turfExpense.model");
 const TurfProfile = require("../models/turf/turfProfile.model");
+const mongoose = require("mongoose")
 
 const getFormData = async (req, res) => {
   const { sportsType, groundName, turf_id } = req.body;
@@ -539,6 +540,28 @@ const requestBookingDeletion = async (req, res) => {
   }
 }
 
+const getDeletedBookingsByUserId = async (req, res) => {
+  const { user_id } = req.body
+  try {
+    const deletedBookingsCollection = mongoose.connection.collection('deletedBookings');
+    const deletedBookings = await deletedBookingsCollection.find({ user_id }).toArray()
+    res.status(200).json(deletedBookings)
+  } catch (error) {
+    res.status(500).json({ message: "An error occured while fetching bookings", error: error.message })
+  }
+}
+
+const getDeletedBookingsByTurfId = async (req, res) => {
+  const { turf_id } = req.body
+  try {
+    const deletedBookingsCollection = mongoose.connection.collection('deletedBookings');
+    const deletedBookings = await deletedBookingsCollection.find({ turf_id }).toArray()
+    res.status(200).json(deletedBookings)
+  } catch (error) {
+    res.status(500).json({ message: "An error occured while fetching bookings", error: error.message })
+  }
+}
+
 module.exports = {
   getFormData,
   createBooking,
@@ -547,6 +570,8 @@ module.exports = {
   bookedSlotList,
   getAllTurfBookingById,
   deleteBooking,
+  getDeletedBookingsByUserId,
+  getDeletedBookingsByTurfId,
   getBookingsByTurfId,
   getBookingsByUserId,
   requestBookingDeletion,

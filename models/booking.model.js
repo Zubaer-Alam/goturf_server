@@ -24,12 +24,13 @@ function convertTo24Hour(time) {
 
   if (hours === '12') { hours = '00' }
   if (modifier === 'PM') { hours = parseInt(hours, 10) + 12 }
-  
+
   return `${hours}:${minutes}`;
 }
 
 const bookingSchema = new mongoose.Schema({
   booking_id: { type: String, default: () => `${generateRandomString(4)}-${generateRandomString(4)}` },
+  deletionStatus: { type: Boolean, default: false },
   turf_id: { type: String },
   user_id: { type: String, default: 'Owner' },
   customerName: { type: String },
