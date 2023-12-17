@@ -11,7 +11,9 @@ const { createToken, uploadFile } = require("../util");
 const draftTurfProfileModel = require("../models/turf/draftTurfProfile.model");
 const bannerModel = require("../models/banner/banner.model");
 const couponModel = require("../models/coupon/coupon.model");
-const mongoose = require("mongoose")
+const mongoose = require("mongoose");
+const transactionHistoryModel = require("../models/transaction/transactionHistory.model");
+const { refundTransaction } = require("bkash-payment");
 
 const loginAdminUser = async (req, res) => {
     const { number, password } = req.body;
@@ -151,6 +153,29 @@ const getAllTurfProfiles = async (req, res) => {
         res.status(200).json(profiles);
     } catch (error) {
         res.status(500).json({ error: "Internal server error" });
+    }
+};
+
+const getLoginRequest = async (req, res) => {
+    try {
+        const profiles = await Turf.find();
+        res.status(200).json(profiles);
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error" });
+    }
+};
+
+const updateLoginRequest = async (req, res) => {
+    const { turf_id, status } = req.body;
+    try {
+        const result = await Turf.findOneAndUpdate(
+            { turf_id },
+            { $set: { status } },
+            { upsert: true }
+        );
+        res.status(200).json({ message: "Login request updated successfully", status: result.status });
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error", msg: error });
     }
 };
 
@@ -580,18 +605,56 @@ const getLastBookings = async (req, res) => {
 };
 
 
-//make getAllBookingHistory filter by groundId, bookingDate, slotType
+// const getAllBookingHistory = async (req, res) => {
+//     try {
+//         const { turf_id, bookingDate, slotType, month, year } = req.body;
+
+//         if (!turf_id) throw Error("Select a turf first")
+
+
+
+
+//         const query = { turf_id };
+
+//         if (bookingDate) query.bookingDate = bookingDate
+//         if (slotType) query.slotType = slotType
+
+//         if (month && year) {
+//             const startDate = new Date(year, month - 1, 2);
+//             const endDate = new Date(year, month, 0);
+
+//             startDate.setHours(0, 0, 0, 0);
+//             endDate.setHours(23, 59, 59, 999);
+
+//             query.bookingDate = {
+//                 $gte: startDate.toISOString().slice(0, 10),
+//                 $lte: endDate.toISOString().slice(0, 10)
+//             };
+//         }
+
+
+
+
+
+//         const allBookings = await booking.find(query);
+//         res.json({ allBookings });
+//     } catch (error) {
+//         res.status(500).json({ error: error.message });
+//     }
+// };
 
 const getAllBookingHistory = async (req, res) => {
     try {
         const { turf_id, bookingDate, slotType, month, year } = req.body;
 
-        if (!turf_id) throw Error("Select a turf first")
+        if (!turf_id) throw Error("Select a turf first");
 
-        const query = { turf_id };
+        const pipeline = [];
 
-        if (bookingDate) query.bookingDate = bookingDate
-        if (slotType) query.slotType = slotType
+        const matchStage = { $match: { turf_id } };
+
+        if (bookingDate) matchStage.$match.bookingDate = bookingDate;
+        if (slotType) matchStage.$match.slotType = slotType;
 
         if (month && year) {
             const startDate = new Date(year, month - 1, 2);
@@ -600,26 +663,70 @@ const getAllBookingHistory = async (req, res) => {
             startDate.setHours(0, 0, 0, 0);
             endDate.setHours(23, 59, 59, 999);
 
-            query.bookingDate = {
+            matchStage.$match.bookingDate = {
                 $gte: startDate.toISOString().slice(0, 10),
                 $lte: endDate.toISOString().slice(0, 10)
             };
         }
 
-        // if (month && year) {
-        //     const targetDate = new Date(`${year}-${month}-01`);
-        //     const startDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), 2);
-        //     const endDate = new Date(targetDate.getFullYear(), targetDate.getMonth() + 1, 0);
-        // startDate.setHours(0, 0, 0, 0);
-        // endDate.setHours(23, 59, 59, 999);
-        //     query.bookingDate = { $gte: startDate.toISOString().slice(0, 10), $lte: endDate.toISOString().slice(0, 10) };
-        // }
-        const allBookings = await booking.find(query);
+        pipeline.push(matchStage);
+
+        const lookupStage = {
+            $lookup: {
+                from: "TransactionHistory",
+                localField: "_id",
+                foreignField: "merchantInvoiceNumber",
+                as: "transactionData"
+            }
+        };
+
+        pipeline.push(lookupStage);
+
+        const allBookings = await booking.aggregate(pipeline);
+
         res.json({ allBookings });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 };
+
+const getAllDeletedBookingHistory = async (req, res) => {
+    try {
+        const { bookingDate, slotType, month, year } = req.body;
+
+        // if (!turf_id) throw Error("Select a turf first");
+
+        const pipeline = [];
+
+        const matchStage = { $match: { deletionStatus: true } };
+
+        if (bookingDate) matchStage.$match.bookingDate = bookingDate;
+        if (slotType) matchStage.$match.slotType = slotType;
+
+
+        if (month && year) {
+            const startDate = new Date(year, month - 1, 2);
+            const endDate = new Date(year, month, 0);
+
+            startDate.setHours(0, 0, 0, 0);
+            endDate.setHours(23, 59, 59, 999);
+
+            matchStage.$match.bookingDate = {
+                $gte: startDate.toISOString().slice(0, 10),
+                $lte: endDate.toISOString().slice(0, 10)
+            };
+        }
+
+
+        pipeline.push(matchStage);
+        const allBookings = await booking.aggregate(pipeline);
+
+        res.json({ allBookings });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
 
 const deleteBooking = async (req, res) => {
     try {
@@ -632,17 +739,40 @@ const deleteBooking = async (req, res) => {
         ]);
         await booking.deleteOne({ _id });
 
-        res.status(200).json({ message: 'Booking deleted and transferred to deletedBookings collection' });
+        const transactionInfo = await transactionHistoryModel.findOne({ merchantInvoiceNumber: _id });
+        const refundDetails = {
+            paymentID: transactionInfo?.paymentID || "0",
+            trxID: transactionInfo?.trxID || "0",
+            amount: transactionInfo?.amount || "0",
+        }
+        const bkashConfig = {
+            base_url: 'https://tokenized.pay.bka.sh/v1.2.0-beta',
+            username: '01329995147',
+            password: 'X]|OBQyX7K;',
+            app_key: 'G3kziF8bm2cmupNfxEIEamaLtc',
+            app_secret: 'Tq3ur1qcmZ1Q00KMiogz0B5FjuefoDlSmqJUVaLmjUFyH77uSSYZ'
+        }
+
+        const result = await refundTransaction(bkashConfig, refundDetails)
+
+        res.status(200).json({ message: 'Booking deleted.', transactionInfo });
+
     } catch (error) {
         res.status(500).json({ message: 'Error deleting booking', error: error.message });
     }
 };
+
+
+
+
 module.exports = {
     registerAdminUser,
     loginAdminUser,
     getAdminProfile,
     getMatchRequests,
     getAdminUsers,
+    getLoginRequest,
+    updateLoginRequest,
     getAllTurfProfiles,
     getAllTurfProfiles2,
     getTurfInfoById,
@@ -668,5 +798,6 @@ module.exports = {
     getLastAddedTurfs,
     getLastBookings,
     getAllBookingHistory,
+    getAllDeletedBookingHistory,
     deleteBooking
 };

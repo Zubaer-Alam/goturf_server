@@ -9,6 +9,8 @@ const turfSchema = new mongoose.Schema({
     unique: true,
   },
 
+  status: { type: String, default: "pending" },
+
   cover_photo: { type: String },
   turf_logo: { type: String },
 
@@ -86,6 +88,10 @@ turfSchema.statics.login = async function (number, password) {
 
   if (!turf) {
     throw Error("Incorrect Number");
+  }
+  const status = turf.status;
+  if (status === "pending") {
+    throw Error("Your request is not approved yet. Please wait for approval.");
   }
   const match = await bcrypt.compare(password, turf.registration_data.password);
   if (!match) {

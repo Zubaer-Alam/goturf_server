@@ -307,7 +307,7 @@ const createMatch = async (req, res) => {
 };
 
 const updateMatch = async (req, res) => {
-    const { tournament_id, match_id, team_left, team_right, date, time } = req.body
+    const { tournament_id, match_id, team_left, team_right, score_left, score_right, date, time } = req.body
     try {
         await Match.findOneAndUpdate(
             { tournament_id, match_id },
@@ -317,10 +317,14 @@ const updateMatch = async (req, res) => {
                 team: {
                     left: team_left,
                     right: team_right
+                },
+                score: {
+                    left: score_left,
+                    right: score_right
                 }
             },
             { upsert: false })
-        res.status(200).json({ message: "Match update success" })
+        res.status(200).json({ message: "Match updated successfully" })
     } catch (error) {
         res.status(500).json({ message: "Error occured while updating match", error: error.message })
     }
@@ -351,12 +355,7 @@ const getMatches = async (req, res) => {
                                 }
                             }
                         },
-                        {
-                            $project: {
-                                _id: 0,
-                                team: "$$ROOT" // Include all fields from the joined collection
-                            }
-                        }
+                        { $project: { _id: 0, team: "$$ROOT" } }
                     ],
                     as: "teamData"
                 }
@@ -372,9 +371,7 @@ const getMatches = async (req, res) => {
                     }
                 }
             },
-            {
-                $project: { "teamData._id": 0 }
-            },
+            { $project: { "teamData._id": 0 } },
             {
                 $addFields: {
                     "team.left_logo": { $arrayElemAt: ["$teamData.team.logo", 0] },
@@ -383,15 +380,7 @@ const getMatches = async (req, res) => {
                     "team.right_name": { $arrayElemAt: ["$teamData.team.name", 1] }
                 }
             },
-            {
-                $unset: "teamData"
-            },
-            {
-                $project: {
-                    "team.left": 0,
-                    "team.right":0
-                }
-            }
+            { $unset: ["teamData", "team.left", "team.right"] },
         ])
         if (!matches) return res.status(401).json({ message: "No matches for this tournament" })
         res.status(200).json({ matches })

@@ -31,7 +31,10 @@ const {
     getAllBookingHistory,
     getAllCouponsByTurfidAndSlots,
     getBookingsFlaggedForDeletion,
-    deleteBooking
+    deleteBooking,
+    getAllDeletedBookingHistory,
+    getLoginRequest,
+    updateLoginRequest
 } = require("../controllers/admin.controller");
 
 const { logout } = require("../util");
@@ -40,6 +43,8 @@ router.post("/register", registerAdminUser);
 router.post("/login", loginAdminUser);
 router.post("/logout", logout);
 router.post("/getAdminUsers", getAdminUsers);
+router.post("/getLoginRequest", getLoginRequest);
+router.post("/updateLoginRequest", updateLoginRequest);
 router.post("/getAllTurfProfiles", getAllTurfProfiles);
 router.post("/getAllTurfProfiles2", getAllTurfProfiles2);
 router.post("/getTurfInfoById", getTurfInfoById);
@@ -73,6 +78,7 @@ router.post("/getLastAddedTurfs", getLastAddedTurfs);
 router.post("/getLastBookings", getLastBookings);
 
 router.post("/getAllBookingHistory", getAllBookingHistory);
+router.post("/getAllDeletedBookingHistory", getAllDeletedBookingHistory);
 router.post("/getBookingsFlaggedForDeletion", getBookingsFlaggedForDeletion);
 router.post("/deleteBooking", deleteBooking);
 

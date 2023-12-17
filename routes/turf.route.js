@@ -12,7 +12,7 @@ const {
   addBasic, addGround, addAccount, addFAQ,
   postAnnouncement, deleteAnnouncement, updateAnnouncement, getAnnouncementsById, getApprovedAnnouncements,
   addTurfExpense, deleteTurfExpense, updateTurfExpense, getTurfExpenses, dailyExpense, monthlyExpense,
-  getTurfAllInformationById, getApprovedAnnouncementsById, getLastDraftStatus, 
+  getTurfAllInformationById, getApprovedAnnouncementsById, getLastDraftStatus,
   checkAuth, getNearByTurfs, checkTurfUser, changePassword, updateContactNumber, dailyExpenseByTurf, toggleBooking, deleteTurf
 } = require("../controllers/turf.controller");
 
@@ -26,7 +26,7 @@ router.post("/updateContactNumber", updateContactNumber);
 router.post("/changePassword", changePassword);
 
 router.post("/logoutTurf", logout);
-router.post("/deleteTurf",deleteTurf);
+router.post("/deleteTurf", deleteTurf);
 
 router.post("/addCoverPhoto", addCoverPhoto);
 router.post("/addTurfLogo", addTurfLogo);
