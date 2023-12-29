@@ -34,7 +34,12 @@ const {
     deleteBooking,
     getAllDeletedBookingHistory,
     getLoginRequest,
-    updateLoginRequest
+    updateLoginRequest,
+    getDuePaidAmount,
+    submitTurfWalletData,
+    getWalletHistoryData,
+    deleteWalletHistoryData,
+    getAllDuePaidAmount
 } = require("../controllers/admin.controller");
 
 const { logout } = require("../util");
@@ -81,5 +86,10 @@ router.post("/getAllBookingHistory", getAllBookingHistory);
 router.post("/getAllDeletedBookingHistory", getAllDeletedBookingHistory);
 router.post("/getBookingsFlaggedForDeletion", getBookingsFlaggedForDeletion);
 router.post("/deleteBooking", deleteBooking);
+router.post("/getDuePaidAmount", getDuePaidAmount);
+router.post("/getAllDuePaidAmount", getAllDuePaidAmount);
+router.post("/submitTurfWalletData", submitTurfWalletData);
+router.post("/getWalletHistoryData", getWalletHistoryData);
+router.post("/deleteWalletHistoryData", deleteWalletHistoryData);
 
 module.exports = router;

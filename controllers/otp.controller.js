@@ -3,12 +3,12 @@ const jwt = require('jsonwebtoken');
 const axios = require('axios');
 
 
-async function sendSms(apiKey, senderId, phoneNumbers, message) {
+async function sendSms(phoneNumbers, message) {
   const apiUrl = 'http://bulksmsbd.net/api/smsapi';
   const params = new URLSearchParams({
-    api_key: apiKey,
+    api_key: "BsAPCwnTaG0jYyPWqLz5",
     number: phoneNumbers,
-    senderid: senderId,
+    senderid: "8809617613425",
     message: message
   });
 
@@ -29,13 +29,11 @@ const sendOtp = async (req, res) => {
 
     const hashedOtp = bcrypt.hashSync(otp, 10);
 
-    const apiKey = 'BsAPCwnTaG0jYyPWqLz5';
-    const senderId = '8809617613425';
     const phoneNumbers = `88${mobile}`;
     const message = `Welcome to Goturf, your OTP is ${otp}`;
 
     // Sending SMS using the 'sendSms' function
-    sendSms(apiKey, senderId, phoneNumbers, message)
+    sendSms(phoneNumbers, message)
       .then((response) => {
         console.log('SMS sent successfully:', response);
         res.status(200).json({ message: hashedOtp });
@@ -72,4 +70,5 @@ const verifyOtp = async (req, res) => {
 module.exports = {
   sendOtp,
   verifyOtp,
+  sendSms,
 };

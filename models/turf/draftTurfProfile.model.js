@@ -8,6 +8,7 @@ const draftTurfProfileSchema = new mongoose.Schema({
     basic: {
         about: { type: String },
         // location: {type: String},
+        mapLink: { type: String },
         owner_name: { type: String },
         owner_nid: { type: String },
         license: { type: String },

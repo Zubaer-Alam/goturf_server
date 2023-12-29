@@ -2,6 +2,95 @@ const booking = require("../models/booking.model");
 const turfExpenseModel = require("../models/turf/turfExpense.model");
 const TurfProfile = require("../models/turf/turfProfile.model");
 const mongoose = require("mongoose")
+const User = require("../models/user/user.model");
+const notificationService = require('../services/notificationService');
+
+
+const checkAndSendNotifications = async (req, res) => {
+
+  try {
+    const notificationTitle = 'Real Turf';
+    const notificationData = JSON.stringify({
+      imageUrl: '1701264099478artwork_football.png', // Replace with your actual image URL
+      body: 'Your are deadlined.',
+    });
+    const fcm_token = 'fy2OFrEXSEW-LSYN9M3OVd:APA91bGlzkZIcsRHIkMGbCGTcARkJIS7nT0dkX9cubZn1TVUlc5l7ivFu-OM1dzPbV0TqLw0g4atFPAk6oGJbXh3NuR2VWre8PFcxkF4wNesvP4sgIv7RMC6gn6jJI-unmXXU14-YzbI';
+    const response = await notificationService.sendNotification(fcm_token, notificationTitle, notificationData);
+
+    const responses = [];
+    responses.push(response);
+
+    res.status(200).json({ success: `${responses}` });
+  } catch (error) {
+    console.error('Error sending notification:', error);
+    res.status(500).json({ error: `${error}` });
+  }
+
+  // try {
+  //   // Calculate the time 3 hours before the current time
+  //   const notificationTime = new Date();
+  //   notificationTime.setHours(notificationTime.getHours() - 3);
+
+  //   // Fetch bookings with deadlines within the next 3 hours
+  //   const upcomingBookings = await booking.find({
+  //     deadline: { $gte: notificationTime, $lte: new Date() },
+  //   });
+
+  //   // Array to store responses
+  //   const responses = [];
+  //   responses.push(notificationTime)
+  //   // Iterate through the upcoming bookings and send notifications
+  //   for (const booking of upcomingBookings) {
+  //     try {
+  //       const { user_id, deadline } = booking;
+
+  //       // Fetch the user from the User model based on user_id
+  //       const user = await User.findById(user_id);
+
+  //       if (user) {
+  //         const { fcm_token } = user;
+
+  //         if (Array.isArray(fcm_token) && fcm_token.length > 0) {
+  //           const notificationTitle = 'Deadline Notification';
+  //           const notificationBody = `Your booking deadline for ${deadline} is approaching.`;
+
+  //           // Send notification to each device
+  //           for (const fcmToken of fcm_token) {
+  //             try {
+  //               // Send notification and store the response
+  //               const response = await notificationService.sendNotification(fcmToken, notificationTitle, notificationBody);
+  //               responses.push(response);
+  //               console.log('Notification sent successfully:', response);
+  //             } catch (error) {
+  //               console.error('Error sending notification:', error);
+  //               responses.push({ error: `Error sending notification: ${error.message}` });
+  //             }
+  //           }
+  //         } else {
+  //           console.error(`No valid FCM tokens found for user with id ${user_id}.`);
+  //           responses.push({ error: `No valid FCM tokens found for user with id ${user_id}.` });
+  //         }
+  //       } else {
+  //         console.error(`User with id ${user_id} not found.`);
+  //         responses.push({ error: `User with id ${user_id} not found.` });
+  //       }
+  //     } catch (error) {
+  //       console.error('Error processing booking:', error);
+  //       responses.push({ error: `Error processing booking: ${error.message}` });
+  //     }
+  //   }
+
+  //   // Send responses array as the HTTP response
+  //   res.json({ responses });
+  // } catch (error) {
+  //   console.error('Error fetching/updating bookings:', error);
+  //   res.status(500).json({ error: `Error fetching/updating bookings: ${error.message}` });
+  // }
+};
+
+
+
+
 
 const getFormData = async (req, res) => {
   const { sportsType, groundName, turf_id } = req.body;
@@ -245,9 +334,25 @@ const getAllTurfBookingById = async (req, res) => {
 };
 
 const getBookingsByTurfId = async (req, res) => {
-  const { turf_id, deletionStatus } = req.body
+  const { turf_id, deletionStatus, month } = req.body
+
+  const query = { turf_id };
+
+  if (deletionStatus !== undefined) {
+    query.deletionStatus = deletionStatus;
+  }
+
+  if (month !== undefined) {
+    const startDate = `${month}-01`;
+    const endDate = `${month}-31`;
+    query.bookingDate = {
+      $gte: new Date(startDate),
+      $lte: new Date(endDate)
+    };
+  }
+
   try {
-    const bookings = await booking.find({ turf_id });
+    const bookings = await booking.find(query);
     res.status(200).json({ bookings })
   } catch (error) {
     res.status(500).json({ message: "Internal Server Error" })
@@ -282,7 +387,7 @@ const getYearlyAmount = async (req, res) => {
 
     bookings.forEach((booking) => {
       const month = new Date(booking.bookingDate).getMonth() + 1;
-      const paidAmount = parseFloat(booking.payable.paidAmmount);
+      const paidAmount = parseFloat(booking.payable.paidAmmount) || 0;
 
       if (!monthlyPaidAmounts[month]) {
         monthlyPaidAmounts[month] = 0;
@@ -291,9 +396,10 @@ const getYearlyAmount = async (req, res) => {
       monthlyPaidAmounts[month] += paidAmount;
     });
 
-    expense.forEach((booking) => {
-      const month = new Date(booking.date).getMonth() + 1;
-      const expenseAmount = parseFloat(booking.amount);
+
+    expense.forEach((exp) => {
+      const month = new Date(exp.date).getMonth() + 1;
+      const expenseAmount = parseFloat(exp.amount) || 0;
 
       if (!monthlyExpenseAmounts[month]) {
         monthlyExpenseAmounts[month] = 0;
@@ -396,7 +502,7 @@ const daily = async (req, res) => {
 }
 
 const monthly = async (req, res) => {
-  const { month, year, turf_id } = req.body
+  const { month, year, turf_id, slotType } = req.body
 
   try {
     targetDate = new Date(`${year}-${month}-01`);
@@ -414,6 +520,7 @@ const monthly = async (req, res) => {
 
     const bookings = await booking.find({
       turf_id,
+      slotType,
       bookingDate: { $gte: startDate.toISOString().slice(0, 10), $lte: endDate.toISOString().slice(0, 10) }
     });
 
@@ -434,22 +541,23 @@ const monthlyIncome = async (req, res) => {
   const { month, year, turf_id } = req.body
 
   try {
-    targetDate = new Date(`${year}-${month}-01`);
-    let startDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), 2);
-    let endDate = new Date(targetDate.getFullYear(), targetDate.getMonth() + 1, 0);
+    // targetDate = new Date(`${year}-${month}-01`);
+    // let startDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), 2);
+    // let endDate = new Date(targetDate.getFullYear(), targetDate.getMonth() + 1, 0);
 
-    startDate.setHours(0, 0, 0, 0);
-    endDate.setHours(23, 59, 59, 999);
+    // startDate.setHours(0, 0, 0, 0);
+    // endDate.setHours(23, 59, 59, 999);
 
     // return res.status(200).json({ startDate: startDate.toISOString().slice(0, 10), endDate: endDate.toISOString().slice(0, 10) })
 
-    if ((month && year) && (targetDate.getMonth() + 1 !== parseInt(month) || targetDate.getFullYear() !== parseInt(`${year}`))) {
-      return res.status(401).json({ message: "Invalid Month and Year combination" });
-    }
+    // if ((month && year) && (targetDate.getMonth() + 1 !== parseInt(month) || targetDate.getFullYear() !== parseInt(`${year}`))) {
+    //   return res.status(401).json({ message: "Invalid Month and Year combination" });
+    // }
 
     const bookings = await booking.find({
       turf_id,
-      bookingDate: { $gte: startDate.toISOString().slice(0, 10), $lte: endDate.toISOString().slice(0, 10) }
+      // bookingDate: { $gte: startDate.toISOString().slice(0, 10), $lte: endDate.toISOString().slice(0, 10) }
+      bookingDate: { $gte: `${year}-${month}-01`, $lte: `${year}-${month}-31` }
     });
 
     let totalPaidAmount = 0;
@@ -529,6 +637,33 @@ const bookingCountByTurfId = async (req, res) => {
   }
 };
 
+const monthlybookingCountByTurfId = async (req, res) => {
+  const { month, turf_id } = req.body;
+  let startDate, endDate;
+  if (month !== undefined) {
+    startDate = `${month}-01`;
+    endDate = `${month}-31`;
+  }
+
+  try {
+
+    const bookings = await booking.find({
+      turf_id: turf_id,
+      bookingDate: {
+        $gte: startDate,
+        $lte: endDate
+      }
+    });
+
+
+
+
+    return res.status(200).json({ bookings });
+  } catch (error) {
+    return res.status(500).json({ error: "Server Error" });
+  }
+};
+
 const requestBookingDeletion = async (req, res) => {
   const { booking_id } = req.body
   try {
@@ -565,6 +700,7 @@ const getDeletedBookingsByTurfId = async (req, res) => {
 }
 
 module.exports = {
+  checkAndSendNotifications,
   getFormData,
   createBooking,
   updateBookingPayment,
@@ -582,4 +718,5 @@ module.exports = {
   bookingCount,
   getYearlyAmount,
   bookingCountByTurfId,
+  monthlybookingCountByTurfId,
 };

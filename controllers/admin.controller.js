@@ -14,6 +14,8 @@ const couponModel = require("../models/coupon/coupon.model");
 const mongoose = require("mongoose");
 const transactionHistoryModel = require("../models/transaction/transactionHistory.model");
 const { refundTransaction } = require("bkash-payment");
+const turfWalet = require("../models/admin/turfWalet.model");
+const turfWaletModel = require("../models/admin/turfWalet.model");
 
 const loginAdminUser = async (req, res) => {
     const { number, password } = req.body;
@@ -182,12 +184,32 @@ const updateLoginRequest = async (req, res) => {
 const getTurfInfoById = async (req, res) => {
     try {
         const { turf_id } = req.body;
+
         const profile = await draftTurfProfileModel.findOne({ turf_id });
-        res.status(200).json(profile);
+
+        if (!profile) {
+            return res.status(404).json({ error: "Turf profile not found" });
+        }
+
+        const turfName = await Turf.findOne({ turf_id }).select("registration_data.turfName");
+
+        if (!turfName) {
+            return res.status(404).json({ error: "Turf name not found" });
+        }
+
+        // const name = turfName.registration_data.turfName;
+
+        const response = profile.toObject();
+
+        response.turfName = turfName.registration_data.turfName;
+
+        res.status(200).json(response);
     } catch (error) {
-        res.status(500).json({ error: "Internal server error" });
+        res.status(500).json({ error: "Internal server error", message: error.message });
     }
 }
+
+
 
 const updateTurfStatusById = async (req, res) => {
     try {
@@ -539,7 +561,7 @@ const getPendingAnnouncementCount = async (req, res) => {
                 $count: "totalAnnouncements"
             }
         ])
-        res.status(200).json(totalAnnouncements[0].totalAnnouncements);
+        res.status(200).json(totalAnnouncements[0]?.totalAnnouncements || 0);
     } catch (error) {
         res.status(500).json({ error: "Internal server error" });
     }
@@ -762,6 +784,171 @@ const deleteBooking = async (req, res) => {
     }
 };
 
+const getDuePaidAmount = async (req, res) => {
+    try {
+        const { turf_id } = req.body;
+
+        const dueAmountResult = await booking.aggregate([
+            {
+                $match: {
+                    "turf_id": turf_id,
+                    "bookingMethod": "online",
+                }
+            },
+            {
+                $group: {
+                    _id: "$turf_id",
+                    totalDueAmount: {
+                        $sum: {
+                            $toDouble: "$payable.AdvanceAmmount"
+                        }
+                    }
+                }
+            }
+        ]);
+
+        const paidAmountResult = await turfWaletModel.aggregate([
+            {
+                $match: {
+                    "turf_id": turf_id,
+                }
+            },
+            {
+                $group: {
+                    _id: "$turf_id",
+                    totalPaidAmount: {
+                        $sum: {
+                            $toDouble: "$paidAmount"
+                        }
+                    }
+                }
+            }
+        ]);
+
+        const dueAmount = dueAmountResult.length > 0 ? dueAmountResult[0].totalDueAmount : 0;
+        const paidAmount = paidAmountResult.length > 0 ? paidAmountResult[0].totalPaidAmount : 0;
+
+        res.status(200).json({ dueAmount, paidAmount });
+    } catch (error) {
+        res.status(500).json({ error: error.message || "Internal server error" });
+    }
+}
+
+const getAllDuePaidAmount = async (req, res) => {
+    try {
+        // const { turf_id } = req.body;
+
+        const dueAmountResult = await booking.aggregate([
+            {
+                $match: {
+                    "bookingMethod": "online",
+                }
+            },
+            {
+                $group: {
+                    _id: "$turf_id",
+                    totalAmount: {
+                        $sum: {
+                            $toDouble: "$payable.AdvanceAmmount"
+                        }
+                    }
+                }
+            }
+        ]);
+
+        const paidAmountResult = await turfWaletModel.aggregate([
+
+            {
+                $group: {
+                    _id: "$turf_id",
+                    totalPaidAmount: {
+                        $sum: {
+                            $toDouble: "$paidAmount"
+                        }
+                    }
+                }
+            }
+        ]);
+
+        const turfsName = await Turf.find().select("registration_data.turfName turf_id registration_data.division registration_data.district");
+
+        const mergedResult = dueAmountResult.map(due => {
+            const paid = paidAmountResult.find(paid => paid._id === due._id);
+            const turf = turfsName.find(t => t.turf_id === due._id);
+            return {
+                id: due._id,
+                turfName: turf ? turf.registration_data.turfName : "N/A",
+                division: turf ? turf.registration_data.division : "N/A",
+                district: turf ? turf.registration_data.district : "N/A",
+                totalDueAmount: due.totalAmount - +paid?.totalPaidAmount || 0,
+                totalPaidAmount: paid ? paid.totalPaidAmount : 0
+            };
+        });
+
+        res.status(200).json({ results: mergedResult });
+    } catch (error) {
+        res.status(500).json({ error: error.message || "Internal server error" });
+    }
+}
+
+
+const submitTurfWalletData = async (req, res) => {
+
+    try {
+        const { turf_id, turfName, contact, paidAmount, dueAmount, trxId, reference, paymentMethod, paymentDate } = req.body;
+
+        const result = await turfWaletModel.create(
+            { turf_id: turf_id, turfName: turfName, contact: contact, paidAmount: paidAmount, dueAmount: dueAmount, trxId: trxId, reference: reference, paymentMethod: paymentMethod, paymentDate: paymentDate },
+        );
+        res.json({
+            message: result,
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: error });
+    }
+};
+
+const getWalletHistoryData = async (req, res) => {
+    try {
+        const { turf_id, selectedMonth } = req.body;
+
+        const startDate = `${selectedMonth}-01`;
+        const endDate = `${selectedMonth}-31`;
+
+        const result = await turfWaletModel.find({
+            $and: [
+                { turf_id: turf_id },
+                { paymentDate: { $gte: startDate } },
+                { paymentDate: { $lte: endDate } }
+            ]
+        });
+
+        res.status(200).json(result);
+
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error" });
+    }
+}
+
+const deleteWalletHistoryData = async (req, res) => {
+    try {
+        const { id } = req.body;
+
+        const result = await turfWaletModel.deleteOne({ _id: id });
+
+        if (result.deletedCount === 1) {
+            res.status(200).json({ ok: true, message: "Wallet history deleted successfully" });
+        }
+        else {
+            res.status(404).json({ ok: false, message: "Wallet history not found" });
+        }
+
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error" });
+    }
+}
+
 
 
 
@@ -799,5 +986,10 @@ module.exports = {
     getLastBookings,
     getAllBookingHistory,
     getAllDeletedBookingHistory,
-    deleteBooking
+    deleteBooking,
+    getDuePaidAmount,
+    getAllDuePaidAmount,
+    submitTurfWalletData,
+    getWalletHistoryData,
+    deleteWalletHistoryData
 };

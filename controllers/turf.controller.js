@@ -9,6 +9,7 @@ const Booking = require("../models/booking.model")
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const validator = require("validator");
+const turfWaletModel = require("../models/admin/turfWalet.model");
 
 
 
@@ -119,17 +120,37 @@ const getTurfById = async (req, res) => {
 }
 
 const getTurfAllInformationById = async (req, res) => {
-    const { turf_id } = req.body
-    try {
-        const turf = await Turf.findOne({ turf_id }).select("-registration_data.password")
-        const turfProfile = await TurfProfile.findOne({ turf_id, status: 'approved' })
-        if (!turfProfile) return res.status(200).json({ turf })
+    const { turf_id, _id } = req.body;
+    let query = {};
 
-        res.status(200).json({ turf, turfProfile })
-    } catch (error) {
-        res.status(500).json({ error: "Internal Server Error" })
+    if (turf_id !== undefined) {
+        query.turf_id = turf_id;
+    } else if (_id !== undefined) {
+        query._id = _id;
+    } else {
+        return res.status(400).json({ error: "Missing turf_id or _id" });
     }
-}
+
+    try {
+        const turf = await Turf.findOne(query).select("-registration_data.password");
+
+        if (!turf) {
+            return res.status(404).json({ error: "Turf not found" });
+        }
+
+        const turfProfile = await TurfProfile.findOne({ turf_id: turf.turf_id || 'N/A', status: 'approved' });
+
+        if (!turfProfile) {
+            return res.status(200).json({ turf });
+        }
+
+        res.status(200).json({ turf, turfProfile });
+    } catch (error) {
+        console.error(error); // Log the error for debugging purposes
+        res.status(500).json({ error: "Internal Server Error" });
+    }
+};
+
 
 const getAllTurfs = async (req, res) => {
     try {
@@ -190,7 +211,7 @@ const getApprovedTurfs = async (req, res) => {
 
         if (district) {
             pipeline.unshift({
-                $match: { "registration_data.district": { $regex: new RegExp(division, "i") } }
+                $match: { "registration_data.district": { $regex: new RegExp(district, "i") } }
             });
         }
 
@@ -216,6 +237,7 @@ const getApprovedTurfs = async (req, res) => {
                                 { "groundConfig.NightPrice": { $gte: String(minPrice), $lte: String(maxPrice) } },
                                 { "groundConfig.EveningPrice": { $gte: String(minPrice), $lte: String(maxPrice) } },
                             ]
+
                         }
                     }
                 }
@@ -235,10 +257,20 @@ const getApprovedTurfs = async (req, res) => {
 
         pipeline.push({
             $project: {
-                "profile": 0,
-                "registration_data.password": 0,
-
+                // "profile.isFeatured": 1,
+                "profile.accounts": 0,
+                "profile.basic": 0,
+                "profile.faq": 0,
+                "profile.grounds": 0,
+                "profile.status": 0,
+                "profile._id": 0,
+                "profile.turf_id": 0,
+                "registration_data.password": 0
             }
+        });
+
+        pipeline.push({
+            $sort: { "profile.isFeatured": -1 }  // Sort in descending order
         });
 
         const result = await Turf.aggregate(pipeline);
@@ -290,7 +322,13 @@ const getNearByTurfs = async (req, res) => {
 
         pipeline.push({
             $project: {
-                "profile": 0,
+                "profile.accounts": 0,
+                "profile.basic": 0,
+                "profile.faq": 0,
+                "profile.grounds": 0,
+                "profile.status": 0,
+                "profile._id": 0,
+                "profile.turf_id": 0,
                 "registration_data.password": 0,
             }
         });
@@ -372,14 +410,22 @@ const featureTurf = async (req, res) => {
 const addBasic = async (req, res) => {
     try {
         const { turf_id, basic } = req.body;
-        const { aboutTurf, ownerName, facilities } = JSON.parse(basic);
+        const { mapLink, aboutTurf, ownerName, facilities, imagesNID, imagesLicence } = JSON.parse(basic);
 
-        const ownerNIDFilename = await uploadFile(req.files.imagesNID, "image");
-        const licenseFilename = await uploadFile(req.files.imagesLicence, "image");
+        let ownerNIDFilename = imagesNID, licenseFilename = imagesLicence;
+
+        if (req.files?.imagesNID !== undefined) {
+            ownerNIDFilename = await uploadFile(req.files.imagesNID, "image");
+        }
+        if (req.files?.imagesLicence !== undefined) {
+            licenseFilename = await uploadFile(req.files.imagesLicence, "image");
+        }
+
 
         const updateObject = {
             status: "pending",
             "basic.about": aboutTurf,
+            "basic.mapLink": mapLink,
             "basic.owner_name": ownerName,
             "basic.owner_nid": ownerNIDFilename,
             "basic.license": licenseFilename,
@@ -398,7 +444,7 @@ const addBasic = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
-        res.status(500).json({ error: "Internal server error" });
+        res.status(500).json({ error: error });
     }
 };
 
@@ -497,7 +543,7 @@ const addFAQ = async (req, res) => {
         const { faq, turf_id } = req.body;
         await draftTurfProfileModel.findOneAndUpdate(
             { turf_id },
-            { status: "pending", faq: JSON.parse(faq) },
+            { faq: JSON.parse(faq) },
             { upsert: true, new: true }
         );
 
@@ -774,7 +820,7 @@ const monthlyExpense = async (req, res) => {
             if (expense.amount) amount += parseFloat(expense.amount);
         }
 
-        return res.status(200).json({ amount,expenses });
+        return res.status(200).json({ amount, expenses });
     } catch (error) {
         return res.status(500).json({ error: "Server Error" });
     }
@@ -995,11 +1041,112 @@ const deleteTurf = async (req, res) => {
         await Announcement.deleteMany({ turf_id });
         await Review.deleteMany({ turf_id });
         await turfExpense.deleteMany({ turf_id });
-        await Booking.deleteMany({turf_id});
+        await Booking.deleteMany({ turf_id });
 
         res.status(200).json({ message: "Documents removed successfully" });
     } catch (error) {
         res.status(500).json({ error: "Error removing documents" });
+    }
+}
+
+
+const getTurfWalletData = async (req, res) => {
+    const { turf_id, selectedMonth } = req.body;
+
+    const startDate = `${selectedMonth}-01T00:00:00.000Z`;
+    const endDate = `${selectedMonth}-31T23:59:59.999Z`;
+
+    try {
+        const turfWaletData = await Booking.aggregate([
+            {
+                $match: {
+                    turf_id: turf_id,
+                    bookingMethod: "online",
+                    createdAt: {
+                        $gte: new Date(startDate),
+                        $lte: new Date(endDate)
+                    }
+                }
+            },
+            {
+                $group: {
+                    _id: {
+                        year: { $year: "$createdAt" },
+                        month: { $month: "$createdAt" },
+                        day: { $dayOfMonth: "$createdAt" }
+                    },
+                    numberOfBooking: { $sum: 1 },
+                    sumAdvancePayment: { $sum: { $toDouble: "$payable.AdvanceAmmount" } },
+                    sumPaidAmount: { $sum: { $toDouble: "$payable.paidAmmount" } },
+                    walletBalance: {
+                        $sum: {
+                            $subtract: [
+                                { $sum: { $toDouble: "$payable.AdvanceAmmount" } },
+                                { $multiply: [{ $sum: { $toDouble: "$payable.paidAmmount" } }, 0.0] }
+                            ]
+                        }
+                    }
+                }
+            },
+            {
+                $project: {
+                    _id: 0,
+                    date: {
+                        $dateFromParts: {
+                            year: "$_id.year",
+                            month: "$_id.month",
+                            day: "$_id.day"
+                        }
+                    },
+                    numberOfBooking: 1,
+                    sumAdvancePayment: 1,
+                    sumPaidAmount: 1,
+                    walletBalance: 1
+                }
+            }
+        ]);
+
+        res.status(200).json(turfWaletData);
+    } catch (error) {
+        res.status(500).json({ error: "Internal Server Error" });
+    }
+};
+
+const getRecieveWalletAmount = async (req, res) => {
+    const { turf_id } = req.body;
+
+    try {
+
+        const result = await turfWaletModel.aggregate([
+            {
+                $match: {
+                    "turf_id": turf_id,
+                }
+            },
+            {
+                $group: {
+                    _id: "$turf_id",
+                    totalPaidAmount: {
+                        $sum: {
+                            $toDouble: "$paidAmount"
+                        }
+                    },
+                    lastPaymentDate: {
+                        $last: "$paymentDate"
+                    }
+                }
+            }
+        ]);
+
+        if (result.length === 0) {
+            return res.status(200).json({ message: "No data found" });
+        }
+
+        res.status(200).json(result[0]);
+
+
+    } catch (error) {
+        res.status(500).json({ error: "Internal Server Error" });
     }
 }
 
@@ -1047,5 +1194,7 @@ module.exports = {
     changePassword,
     updateContactNumber,
     toggleBooking,
-    deleteTurf
+    deleteTurf,
+    getTurfWalletData,
+    getRecieveWalletAmount
 };

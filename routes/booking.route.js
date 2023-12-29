@@ -4,6 +4,7 @@ const router = express.Router();
 const requireAuth = require("../middleware/requireAuth")
 
 const {
+    checkAndSendNotifications,
     getFormData,
     createBooking,
     bookedSlotList,
@@ -21,8 +22,10 @@ const {
     updateBookingPayment,
     monthlyIncome,
     getYearlyAmount,
+    monthlybookingCountByTurfId,
 } = require("../controllers/booking.controller");
 
+router.post("/check-and-send-notifications", checkAndSendNotifications)
 router.post("/createBooking", createBooking)
 router.post("/updateBookingPayment", updateBookingPayment)
 router.post("/updateBookingPaidAmmount", updateBookingPaidAmmount)
@@ -43,5 +46,6 @@ router.post("/monthlyIncome", monthlyIncome);
 router.post("/getYearlyAmount", getYearlyAmount);
 router.post("/bookingCount", bookingCount);
 router.post("/bookingCountByTurfId", bookingCountByTurfId);
+router.post("/monthlybookingCountByTurfId", monthlybookingCountByTurfId);
 
 module.exports = router;

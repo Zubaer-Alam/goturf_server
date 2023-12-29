@@ -68,7 +68,7 @@ turfSchema.statics.register = async function (regData) {
 
   regData.contactNumber = number;
 
-  const turf_id = currentDate.replace(/-/g, '') + number;
+  const turf_id = new Date().getTime();
 
   await this.create({
     turf_id,

@@ -4,16 +4,17 @@ const turfProfileSchema = new mongoose.Schema({
     turf_id: { type: String, required: true, unique: true },
 
     status: { type: String, default: "draft" },
-    disableBookingDate:  {
-         startDate: { type: String , default: "" },
-          endDate: { type: String, default: "" }
-         } ,
-         
+    disableBookingDate: {
+        startDate: { type: String, default: "" },
+        endDate: { type: String, default: "" }
+    },
+
     isFeatured: { type: Boolean, default: false },
 
     basic: {
         about: { type: String },
         // location: {type: String},
+        mapLink: { type: String },
         owner_name: { type: String },
         owner_nid: { type: String },
         license: { type: String },

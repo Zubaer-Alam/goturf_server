@@ -1,6 +1,8 @@
 const { createPayment, executePayment, queryPayment, searchTransaction, refundTransaction } = require('bkash-payment');
 const transactionHistoryModel = require('../models/transaction/transactionHistory.model');
 const bookingModel = require('../models/booking.model');
+const { sendSms } = require('./otp.controller');
+const turfOwnerModel = require('../models/turf/turfOwner.model');
 
 
 const bkashConfig = {
@@ -52,7 +54,24 @@ const callback = async (req, res) => {
 
       );
 
+      const turfname = await turfOwnerModel.findOne(
+        { turf_id: updatePaidAmount?.turf_id },
+        'registration_data.turfName'
+      );
 
+      let phoneNumbers = ``;
+      if (updatePaidAmount?.customerMobile.length === 11) {
+        phoneNumbers = `88${updatePaidAmount?.customerMobile}`;
+      }
+
+      sendSms(phoneNumbers,
+        `Hi ${updatePaidAmount?.customerName}!
+Your ${turfname?.registration_data?.turfName} (${updatePaidAmount?.groundName}) booking is confirmed for ${new Date(updatePaidAmount?.bookingDate).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })} from ${updatePaidAmount?.slots[0].startTime} to ${updatePaidAmount?.slots[updatePaidAmount?.slots.length - 1].endTime}.
+Total Price: ${updatePaidAmount?.payable.grandTotal} TK.
+Advance: ${updatePaidAmount?.payable.AdvanceAmmount} TK.
+Due: ${+updatePaidAmount?.payable.grandTotal - +updatePaidAmount?.payable.AdvanceAmmount} TK.
+Enjoy your playtime!
+`)
     }
     if (result) response = {
       statusCode: result?.statusCode,

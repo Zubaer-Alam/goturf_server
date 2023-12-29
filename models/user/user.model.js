@@ -16,6 +16,7 @@ const userSchema = new mongoose.Schema({
   profileImage: String,
   DOB: { type: String },
   password: { type: String },
+  fcm_token: {type:[String]}
 });
 
 userSchema.statics.register = async function (name, number, password) {

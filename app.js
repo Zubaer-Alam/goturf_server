@@ -12,8 +12,9 @@ const otpRoutes = require("./routes/otp.route");
 const paymentGateway = require("./routes/paymentGateway.route");
 
 const { uploadFile, recoverPassword } = require("./util");
-const corsOptions = {
-  origin: true,
+var corsOptions = {
+  origin: "*",
+  optionsSuccessStatus: 200, // For legacy browser support
 };
 const mongoose = require("mongoose");
 
@@ -42,5 +43,14 @@ app.post("/uploadSingleImage", async (req, res) => {
 mongoose
   .connect("mongodb://zubaer:88888888@localhost:27017/goturf")
   .then(() => console.log("Database connected"));
+
+// mongoose.connect('mongodb://zubaer:88888888@localhost:27017/goturf', {
+
+//   driverOptions: {
+//     timezone: 'Asia/Dhaka'
+//   }
+// })
+//   .then(() => console.log('Database connected'));
+
 
 app.listen(3000, () => console.log("Server running"));
