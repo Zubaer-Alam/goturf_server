@@ -4,7 +4,7 @@ const TurfProfile = require("../models/turf/turfProfile.model");
 const mongoose = require("mongoose")
 const User = require("../models/user/user.model");
 const notificationService = require('../services/notificationService');
-
+const turfOwner = require("../models/turf/turfOwner.model");
 
 const checkAndSendNotifications = async (req, res) => {
 
@@ -196,6 +196,11 @@ const updateBookingPaidAmmount = async (req, res) => {
     const { bookingId, paidAmmount } = req.body;
 
 
+    const bookingResult = await booking.findOne({ _id: bookingId });
+    const turfId = bookingResult.turf_id;
+    const turfOwnerResult = await turfOwner.findOne({ turf_id: turfId });
+    const fcmToken = turfOwnerResult.fcm_token;
+
     const result = await booking.findOneAndUpdate(
       { _id: bookingId },
       { $set: { "payable.paidAmmount": paidAmmount } },
@@ -213,6 +218,14 @@ const updateBookingPaidAmmount = async (req, res) => {
       message: "Paid amount successfully updated",
       ok: true
     });
+
+    const notificationTitle = 'New Booking';
+    const notificationData = JSON.stringify({
+      imageUrl: '1701264099478artwork_football.png', // Replace with your actual image URL
+      body: 'A new booking has added',
+    });
+    const response = await notificationService.sendNotification(fcmToken, notificationTitle, notificationData);
+
   } catch (error) {
     console.error("Error updating booking:", error);
     res.status(500).json({

@@ -3,6 +3,8 @@ const transactionHistoryModel = require('../models/transaction/transactionHistor
 const bookingModel = require('../models/booking.model');
 const { sendSms } = require('./otp.controller');
 const turfOwnerModel = require('../models/turf/turfOwner.model');
+const registrationModel = require('../models/tournament/registration.model');
+const Tournament = require("../models/tournament/tournament.model");
 
 
 const bkashConfig = {
@@ -15,8 +17,8 @@ const bkashConfig = {
 
 const checkout = async (req, res) => {
   try {
-    const { amount, orderID, reference } = req.body
-    const callbackURL = `https://server.goturfbd.com/payment/bkash-callback?orderID=${encodeURIComponent(orderID)}&reference=${encodeURIComponent(reference)}`;
+    const { amount, orderID, reference , type } = req.body
+    const callbackURL = `https://server.goturfbd.com/payment/bkash-callback?orderID=${encodeURIComponent(orderID)}&reference=${encodeURIComponent(reference)}&type=${encodeURIComponent(type)}`;
     const paymentDetails = {
       amount: amount,
       callbackURL: callbackURL || `https://server.goturfbd.com/payment/bkash-callback`,
@@ -32,7 +34,7 @@ const checkout = async (req, res) => {
 
 const callback = async (req, res) => {
   try {
-    const { status, paymentID, orderID, reference } = req.query
+    const { status, paymentID, orderID, reference, type } = req.query
     let result
     let response = {
       statusCode: '4000',
@@ -44,6 +46,8 @@ const callback = async (req, res) => {
       // payment success 
 
       const transactionResult = await transactionHistoryModel.create(result);
+
+     if(type === 'booking') {
 
       const updatePaidAmount = await bookingModel.findOneAndUpdate(
         {
@@ -71,8 +75,41 @@ Total Price: ${updatePaidAmount?.payable.grandTotal} TK.
 Advance: ${updatePaidAmount?.payable.AdvanceAmmount} TK.
 Due: ${+updatePaidAmount?.payable.grandTotal - +updatePaidAmount?.payable.AdvanceAmmount} TK.
 Enjoy your playtime!
-`)
+`);
+     }
+
+
+     if(type === 'tournament') {
+        
+        const  updatePayemtStatus = await registrationModel.findOneAndUpdate(
+          {
+            _id: orderID
+          },
+          { $set: { 'status': 'paid' } },
+        );
+
+          const tournamentName = await Tournament.findOne(
+            { tournament_id: updatePayemtStatus?.tournament_id },
+            'name registration_amount'
+          );
+
+          let phoneNumbers = ``;
+          if (updatePayemtStatus?.contact_number.length === 11) {
+            phoneNumbers = `88${updatePayemtStatus?.contact_number}`;
+          }
+
+          sendSms(phoneNumbers,
+            `Hi ${updatePayemtStatus?.team?.name || ''}!
+Your Tournament Registration is confirmed.
+Tournament Name: ${tournamentName?.name || ''}.
+Paid Amount: ${tournamentName?.registration_amount || ''} TK.
+Enjoy your playtime!`);      
+     }
+
+
     }
+
+
     if (result) response = {
       statusCode: result?.statusCode,
       statusMessage: `Your Payment is ${result?.statusMessage}`

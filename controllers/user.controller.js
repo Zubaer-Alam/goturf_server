@@ -163,7 +163,7 @@ const getPlayerRequests = async (req, res) => {
         sportsType && (filter.sportsType = sportsType);
         playerType && (filter['players.type'] = playerType);
 
-        const requests = await playerRequest.find(filter);
+        const requests = await playerRequest.find(filter).sort({createdAt: -1});
         res.status(200).json(requests);
     } catch (error) {
         res.status(500).json({ error: "Internal server error" });

@@ -4,6 +4,7 @@ const couponSchema = mongoose.Schema({
     code: { type: String },
     type: { type: String },
     selectedTurfs:{ type: [] },
+    selectedGrounds:{ type: [] },
     startDate: { type: String },
     endDate: { type: String },
     slots: { type: []},

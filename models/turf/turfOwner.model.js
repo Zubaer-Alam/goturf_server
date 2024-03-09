@@ -11,6 +11,8 @@ const turfSchema = new mongoose.Schema({
 
   status: { type: String, default: "pending" },
 
+  fcm_token: { type: [String] },
+
   cover_photo: { type: String },
   turf_logo: { type: String },
 
@@ -40,6 +42,10 @@ const turfSchema = new mongoose.Schema({
       type: String,
       required: true,
     },
+    role: {
+      type: String,
+      default: "Admin",
+    },
   },
 });
 
@@ -47,9 +53,11 @@ turfSchema.statics.register = async function (regData) {
   let currentDate = new Date().toJSON().slice(0, 10);
   let number = regData.contactNumber;
 
-  number = number.replace(/^\+88/, '');
+  number = number.replace(/^\+88/, "");
 
-  const existingTurf = await this.findOne({ "registration_data.contactNumber": number });
+  const existingTurf = await this.findOne({
+    "registration_data.contactNumber": number,
+  });
 
   if (existingTurf) {
     throw Error("Turf with this number already exists");
@@ -60,7 +68,9 @@ turfSchema.statics.register = async function (regData) {
   }
 
   if (!validator.isStrongPassword(regData.password)) {
-    throw Error("Please ensure your password contains at least 8 characters, including uppercase and lowercase letters, numbers, and special characters.");
+    throw Error(
+      "Please ensure your password contains at least 8 characters, including uppercase and lowercase letters, numbers, and special characters."
+    );
   }
 
   const salt = await bcrypt.genSalt(10);
@@ -79,8 +89,7 @@ turfSchema.statics.register = async function (regData) {
 };
 
 turfSchema.statics.login = async function (number, password) {
-
-  number = number.replace(/^\+88/, '');
+  number = number.replace(/^\+88/, "");
 
   const turf = await this.findOne({
     "registration_data.contactNumber": number,

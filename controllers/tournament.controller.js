@@ -255,8 +255,12 @@ const registerTeam = async (req, res) => {
             contact_number,
         });
 
-        await newRegistration.save();
-        return res.status(200).json({ ok: true, message: 'Team registered successfully' });
+    const result =  await newRegistration.save();
+        return res.status(200).json({
+             ok: true, 
+             message: 'Team registered successfully',
+             orderID: result._id,
+             });
     } catch (error) {
         return res.status(500).json({ error: error.message });
     }
@@ -265,7 +269,10 @@ const registerTeam = async (req, res) => {
 const getRegisteredTeamsByTournamentId = async (req, res) => {
     const { tournament_id } = req.body
     try {
-        const teams = await Registration.find({ tournament_id })
+        const teams = await Registration.find({ 
+            tournament_id ,
+            status: "paid"
+         })
         res.status(200).json({ teams })
     } catch (error) {
         res.status(500).json({ message: "Internal Server Error" })

@@ -4,7 +4,7 @@ const router = express.Router();
 const requireAuth = require("../middleware/requireAuth")
 
 const {
-  registerTurf, loginTurf,
+  registerTurf, updateTurfToken,loginTurf,
   addCoverPhoto, addTurfLogo,
   getApprovedTurfs, getApprovedTurfCount, getFeaturedTurfs, featureTurf,
   getTurfById, getAllTurfs, getAllTurfsCount, getTurfInfo, getTurfData,
@@ -13,12 +13,13 @@ const {
   postAnnouncement, deleteAnnouncement, updateAnnouncement, getAnnouncementsById, getApprovedAnnouncements,
   addTurfExpense, deleteTurfExpense, updateTurfExpense, getTurfExpenses, dailyExpense, monthlyExpense,
   getTurfAllInformationById, getApprovedAnnouncementsById, getLastDraftStatus,
-  checkAuth, getNearByTurfs, checkTurfUser, changePassword, updateContactNumber, dailyExpenseByTurf, toggleBooking, deleteTurf, getTurfWalletData, getRecieveWalletAmount
+  checkAuth, getNearByTurfs, checkTurfUser, changePassword, updateContactNumber, dailyExpenseByTurf, toggleBooking, deleteTurf, getTurfWalletData, getRecieveWalletAmount, getDiscountedTurfs
 } = require("../controllers/turf.controller");
 
 const { logout } = require("../util");
 
 router.post("/registerTurf", registerTurf);
+router.post("/updateTurfToken", updateTurfToken);
 router.post("/loginTurf", loginTurf);
 router.post("/checkAuth", checkAuth);
 router.post("/checkTurfUser", checkTurfUser);
@@ -71,6 +72,7 @@ router.post("/monthlyExpense", monthlyExpense);
 
 router.post("/getTurfWalletData", getTurfWalletData);
 router.post("/getRecieveWalletAmount", getRecieveWalletAmount);
+router.post("/getDiscountedTurfs", getDiscountedTurfs);
 
 
 

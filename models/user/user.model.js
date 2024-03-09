@@ -50,7 +50,7 @@ userSchema.statics.login = async function (number, password) {
 
   return user.user_id;
 };
-
+ 
 userSchema.statics.changePassword = async function (user_id, currentPassword, newPassword) {
   const user = await this.findOne({ user_id });
 

@@ -58,7 +58,7 @@ const getAdminProfile = async (req, res) => {
 
 const getMatchRequests = async (req, res) => {
     try {
-        const matchRequests = await matchRequest.find();
+        const matchRequests = await matchRequest.find().sort({createdAt: -1});
         res.status(200).json(matchRequests);
     } catch (error) {
         console.error(error);
@@ -131,6 +131,7 @@ const getAllTurfProfiles2 = async (req, res) => {
                         "turf_id": "$turfProfileData.turf_id",
                         "basic": "$turfProfileData.basic",
                         "status": "$turfProfileData.status",
+                        "grounds": "$turfProfileData.grounds",
                         // "contactNumber": "$turfProfileData.registration_data.contactNumber",
                         // "division": "$turfProfileData.registration_data.division",
                         // "district": "$turfProfileData.registration_data.district",
@@ -425,13 +426,14 @@ const deleteBanner = async (req, res) => {
 
 const addCoupon = async (req, res) => {
     try {
-        const { code, type, selectedTurfs, startDate, endDate, slots, discountType, discount } = req.body;
+        const { code, type, selectedTurfs, selectedGrounds, startDate, endDate, slots, discountType, discount } = req.body;
 
         const turfsArray = JSON.parse(selectedTurfs);
+        const groundsArray = JSON.parse(selectedGrounds);
         const slotsArray = JSON.parse(slots);
 
         const result = await couponModel.create(
-            { code: code, type: type, selectedTurfs: turfsArray, startDate: startDate, endDate: endDate, slots: slotsArray, discountType: discountType, discount: discount },
+            { code: code, type: type, selectedTurfs: turfsArray, selectedGrounds: groundsArray, startDate: startDate, endDate: endDate, slots: slotsArray, discountType: discountType, discount: discount },
         );
         res.json({
             message: result,
@@ -912,24 +914,28 @@ const submitTurfWalletData = async (req, res) => {
 const getWalletHistoryData = async (req, res) => {
     try {
         const { turf_id, selectedMonth } = req.body;
-
         const startDate = `${selectedMonth}-01`;
         const endDate = `${selectedMonth}-31`;
 
-        const result = await turfWaletModel.find({
-            $and: [
-                { turf_id: turf_id },
-                { paymentDate: { $gte: startDate } },
-                { paymentDate: { $lte: endDate } }
-            ]
-        });
+        let query = {
+            paymentDate: {
+                $gte: startDate,
+                $lte: endDate
+            }
+        };
 
+        if (turf_id) {
+            query.turf_id = turf_id;
+        }
+
+        const result = await turfWaletModel.find(query);
         res.status(200).json(result);
 
     } catch (error) {
         res.status(500).json({ error: "Internal server error" });
     }
 }
+
 
 const deleteWalletHistoryData = async (req, res) => {
     try {
@@ -949,6 +955,57 @@ const deleteWalletHistoryData = async (req, res) => {
     }
 }
 
+const getTotalRefundedData = async (req, res) => {
+    const { selectedMonth } = req.body;
+    const startDate = `${selectedMonth}-01`;
+    const endDate = `${selectedMonth}-31`;
+
+    try {
+        const deletedBookingsCollection = mongoose.connection.collection('deletedBookings');
+        const result = await deletedBookingsCollection.aggregate([
+            {
+                $match: {
+                    bookingMethod: "online",
+                    "createdAt": {
+                        $gte: new Date(startDate),
+                        $lte: new Date(endDate)
+                    }
+                }
+            },
+            {
+                $group: {
+                    _id: "$turf_id",
+                    totalCount: { $sum: 1 },
+                    totalRefunded: { $sum: { $toInt: "$payable.AdvanceAmmount" } }
+                }
+            },
+            {
+                $lookup: {
+                    from: "turves", // Name of the collection to join
+                    localField: "_id", // Field from the 'deletedBookings' collection
+                    foreignField: "turf_id", // Field from the 'turves' collection
+                    as: "turfDetails" // Alias for the joined documents
+                }
+            },
+            {
+                $unwind: "$turfDetails" // Deconstruct the 'turfDetails' array
+            },
+            {
+                $project: {
+                    _id: 1,
+                    totalCount: 1,
+                    totalRefunded: 1,
+                    turfName: "$turfDetails.registration_data.turfName"
+                }
+            }
+        ]).toArray();
+
+        res.json(result);
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Internal Server Error");
+    }
+};
 
 
 
@@ -991,5 +1048,6 @@ module.exports = {
     getAllDuePaidAmount,
     submitTurfWalletData,
     getWalletHistoryData,
-    deleteWalletHistoryData
+    deleteWalletHistoryData,
+    getTotalRefundedData
 };
