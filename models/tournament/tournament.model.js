@@ -21,10 +21,16 @@ const tournamentSchema = mongoose.Schema({
         name: { type: String, required: true },
         number: { type: String, required: true }
     },
-    venue: {
+    contact_person : [{
+            name: { type: String, required: true },
+            contact: { type: String, required: true },
+            nid: { type: String},
+        }],
+    venue: [{
         name: { type: String, required: true },
-        location: { type: String, required: true }
-    },
+        location: { type: String, required: true },
+        link: { type: String },
+    }],
     period: {
         start: { type: String, required: true },
         end: { type: String, required: true }

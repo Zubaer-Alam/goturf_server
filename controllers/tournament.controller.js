@@ -23,8 +23,8 @@ const createTournament = async (req, res) => {
         end_date,
         organiser_name,
         organiser_contact,
-        venue_name,
-        venue_location,
+        contact_person,
+        venue,
         deadline
     } = JSON.parse(requestTournament);
 
@@ -66,10 +66,8 @@ const createTournament = async (req, res) => {
                 name: organiser_name,
                 number: organiser_contact
             },
-            venue: {
-                name: venue_name,
-                location: venue_location
-            },
+            contact_person,
+            venue,
             period: {
                 start: start_date,
                 end: end_date
