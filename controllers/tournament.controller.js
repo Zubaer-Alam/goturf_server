@@ -4,6 +4,7 @@ const Match = require("../models/tournament/match.model");
 
 const validator = require("validator");
 const { uploadFile } = require("../util");
+const groupStageTeamModel = require("../models/tournament/groupStageTeam.model");
 
 const createTournament = async (req, res) => {
     const { requestTournament, user_id, turf_id } = req.body;
@@ -284,7 +285,8 @@ const createMatch = async (req, res) => {
         team_right,
         segment,
         date,
-        time
+        time,
+        venue
     } = req.body;
 
     try {
@@ -293,6 +295,7 @@ const createMatch = async (req, res) => {
             segment,
             date,
             time,
+            venue,
             team: {
                 left: team_left,
                 right: team_right
@@ -394,6 +397,34 @@ const getMatches = async (req, res) => {
     }
 }
 
+const createGroupStageTeam = async (req, res) => {
+    const { tournament_id, groupName, teamID, teamName } = req.body;
+    try {
+        // const exists = await groupStageTeamModel.findOne({ tournament_id, teamID });
+        // if (exists) return res.status(200).json({ok:false, message: "Team already exists in the group", exists });
+       
+        await groupStageTeamModel.updateOne(        
+            { tournament_id, teamID },
+            { $set: { groupName, teamName } },
+            { upsert: true }
+        );
+
+        res.status(200).json({ok:true, message: "Group stage team added successfully" });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+}
+
+const getGroupStageTeams = async (req, res) => {
+    const { tournament_id } = req.body;
+    try {
+        const teams = await groupStageTeamModel.find({ tournament_id });
+        res.status(200).json({ teams });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+}
+
 module.exports = {
     createTournament,
     approveTournament,
@@ -407,5 +438,6 @@ module.exports = {
     getTournamentInfoById,
     registerTeam,
     getRegisteredTeamsByTournamentId,
-    createMatch, updateMatch, getMatches
+    createMatch, updateMatch, getMatches,
+    createGroupStageTeam, getGroupStageTeams
 };

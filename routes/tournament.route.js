@@ -16,7 +16,7 @@ const {
     getTournamentInfoById,
     registerTeam,
     getRegisteredTeamsByTournamentId,
-    createMatch, updateMatch, getMatches
+    createMatch, updateMatch, getMatches, getGroupStageTeams, createGroupStageTeam
 } = require("../controllers/tournament.controller");
 
 router.post("/createTournament", createTournament);
@@ -34,5 +34,8 @@ router.post("/getRegisteredTeamsByTournamentId", getRegisteredTeamsByTournamentI
 router.post("/upsertMatch", createMatch);
 router.post("/updateMatch", updateMatch);
 router.post("/getMatches", getMatches);
+router.post("/createGroupStageTeam", createGroupStageTeam);
+router.post("/getGroupStageTeams", getGroupStageTeams);
+
 
 module.exports = router
