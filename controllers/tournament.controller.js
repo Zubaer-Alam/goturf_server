@@ -278,6 +278,44 @@ const getRegisteredTeamsByTournamentId = async (req, res) => {
     }
 }
 
+const getRegisteredTournamentsByUserId = async (req, res) => {
+    const { user_id } = req.body;
+
+    try {
+        const tournaments = await Registration.aggregate([
+            {   
+                $match: { user_id }
+            },
+            {   
+                $lookup: {
+                    from: "tournaments",
+                    localField: "tournament_id",
+                    foreignField: "tournament_id",
+                    as: "tournament",
+                    
+                }
+            },
+            {
+                $unwind: "$tournament"
+            },
+            { $project: { 
+                "tournament.name": 1,
+                "tournament.tournament_id": 1,
+                "tournament.registration_amount": 1,
+                "status" : 1,
+                "tournament_id" : 1,
+                "user_id" : 1,
+                "team" : 1,
+                "contact_number" : 1,
+            }}
+        ]);
+        res.status(200).json({ tournaments });
+    }
+    catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+}
+
 const createMatch = async (req, res) => {
     const {
         tournament_id,
@@ -425,6 +463,8 @@ const getGroupStageTeams = async (req, res) => {
     }
 }
 
+
+
 module.exports = {
     createTournament,
     approveTournament,
@@ -438,6 +478,7 @@ module.exports = {
     getTournamentInfoById,
     registerTeam,
     getRegisteredTeamsByTournamentId,
+    getRegisteredTournamentsByUserId,
     createMatch, updateMatch, getMatches,
     createGroupStageTeam, getGroupStageTeams
 };
