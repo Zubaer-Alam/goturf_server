@@ -90,6 +90,130 @@ const createTournament = async (req, res) => {
     }
 };
 
+const updateTournament = async (req, res) => {
+    const { tournament_id, requestTournament, user_id, turf_id } = req.body;
+    const {
+        requester_name,
+        name,
+        sports_type,
+        description,
+        team_formation,
+        subs,
+        registration_amount,
+        prize_money_total,
+        prize_money_first,
+        prize_money_second,
+        prize_money_third,
+        start_date,
+        end_date,
+        organiser_name,
+        organiser_contact,
+        contact_person,
+        venue,
+        deadline
+    } = JSON.parse(requestTournament);
+  
+    try {
+        const tournament = await Tournament.findOne({ tournament_id });
+        if (!tournament) {
+            return res.json({ok:false, message: "Tournament not found" });
+        }
+        let cover_photo = ""
+        if (req.files && req.files.image !== undefined) {
+            cover_photo = await uploadFile(req.files.image, "image");
+        }
+        else{
+            cover_photo = req.body.image 
+        }
+        const updatedFields = {
+            requester: {
+                type: user_id ? "User" : turf_id ? "Turf" : "",
+                id: user_id || turf_id || "",
+                name: requester_name
+            },
+            name,
+            sports_type,
+            description,
+            team_formation,
+            subs,
+            cover_photo,
+            organiser: {
+                name: organiser_name,
+                number: organiser_contact
+            },
+            contact_person,
+            venue,
+            period: {
+                start: start_date,
+                end: end_date
+            },
+            registration_amount,
+            prize_money: {
+                total: prize_money_total,
+                first: prize_money_first,
+                second: prize_money_second,
+                third: prize_money_third,
+            },
+            deadline
+        };
+  
+        const updatedTournament = await Tournament.findOneAndUpdate({ tournament_id }, updatedFields, { new: true });
+  
+        return res.status(200).json({ok:false, message: "Tournament updated successfully", tournament: updatedTournament });
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
+    }
+  };
+
+const getTournamentAccountsByID = async (req, res) => {
+    const { tournament_id } = req.body;
+  
+
+    try {
+                const totalEarnings = await Registration.aggregate([
+            {
+                $match: { tournament_id, status: "paid" }
+            },
+            {
+                $lookup: {
+                    from: "tournaments",
+                    localField: "tournament_id",
+                    foreignField: "tournament_id",
+                    as: "tournament"
+                }
+            },
+            {   
+                $unwind: "$tournament"
+            },
+            {
+                $group: {
+                    _id: null,
+                    total: { $sum: { $toDouble: "$tournament.registration_amount" } }
+                }
+            }   
+        ]);
+
+        const paymentReceived =0;
+        // const paymentReceived = await Registration.aggregate([
+        //     {
+        //         $match: { tournament_id }
+        //     },
+        //     {
+        //         $group: {
+        //             _id: null,
+        //             total: { $sum: "$registration_amount" }
+        //         }
+        //     }
+        // ]);
+
+        res.status(200).json({ totalEarnings : totalEarnings[0].total || 0, paymentReceived });
+    }
+    catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+   
+};
+
 const approveTournament = async (req, res) => {
     try {
         const { _id } = req.body;
@@ -339,8 +463,8 @@ const createMatch = async (req, res) => {
                 right: team_right
             },
             score: {
-                left: 0,
-                right: 0
+                left: "N/A",
+                right: "N/A"
             },
         };
 
@@ -353,17 +477,13 @@ const createMatch = async (req, res) => {
 };
 
 const updateMatch = async (req, res) => {
-    const { tournament_id, match_id, team_left, team_right, score_left, score_right, date, time } = req.body
+    const { tournament_id, match_id, score_left, score_right } = req.body
     try {
         await Match.findOneAndUpdate(
-            { tournament_id, match_id },
-            {
-                date,
-                time,
-                team: {
-                    left: team_left,
-                    right: team_right
-                },
+            { tournament_id, 
+            _id: match_id
+            },
+            {   
                 score: {
                     left: score_left,
                     right: score_right
@@ -467,6 +587,8 @@ const getGroupStageTeams = async (req, res) => {
 
 module.exports = {
     createTournament,
+    updateTournament,
+    getTournamentAccountsByID,
     approveTournament,
     getAllTournaments,
     getTournamentById,
