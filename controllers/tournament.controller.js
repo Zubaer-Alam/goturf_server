@@ -5,6 +5,7 @@ const Match = require("../models/tournament/match.model");
 const validator = require("validator");
 const { uploadFile } = require("../util");
 const groupStageTeamModel = require("../models/tournament/groupStageTeam.model");
+const tournamentWaletModel = require("../models/admin/tournamentWalet.model");
 
 const createTournament = async (req, res) => {
     const { requestTournament, user_id, turf_id } = req.body;
@@ -188,25 +189,28 @@ const getTournamentAccountsByID = async (req, res) => {
             {
                 $group: {
                     _id: null,
-                    total: { $sum: { $toDouble: "$tournament.registration_amount" } }
+                    total: { $sum: { $toDouble: "$tournament.registration_amount" }  }
                 }
             }   
         ]);
 
-        const paymentReceived =0;
-        // const paymentReceived = await Registration.aggregate([
-        //     {
-        //         $match: { tournament_id }
-        //     },
-        //     {
-        //         $group: {
-        //             _id: null,
-        //             total: { $sum: "$registration_amount" }
-        //         }
-        //     }
-        // ]);
+        const total = totalEarnings.length > 0 ? totalEarnings[0].total : 0;
 
-        res.status(200).json({ totalEarnings : totalEarnings[0].total || 0, paymentReceived });
+        const paymentReceived =  await tournamentWaletModel.aggregate([
+            {
+                $match: { tournament_id }
+            },
+           {
+            $group: {
+                _id: null,
+                total: { $sum: { $toDouble: "$paidAmount" } }
+            }
+           }
+        ]);
+
+        const paymentReceivedAmount = paymentReceived.length > 0 ? paymentReceived[0].total : 0;
+       
+        res.status(200).json({ totalEarnings : total,paymentReceived: paymentReceivedAmount });
     }
     catch (error) {
         res.status(500).json({ error: error.message });

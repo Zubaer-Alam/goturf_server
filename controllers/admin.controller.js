@@ -16,6 +16,8 @@ const transactionHistoryModel = require("../models/transaction/transactionHistor
 const { refundTransaction } = require("bkash-payment");
 const turfWalet = require("../models/admin/turfWalet.model");
 const turfWaletModel = require("../models/admin/turfWalet.model");
+const tournamentModel = require("../models/tournament/tournament.model");
+const tournamentWaletModel = require("../models/admin/tournamentWalet.model");
 
 const loginAdminUser = async (req, res) => {
     const { number, password } = req.body;
@@ -58,7 +60,7 @@ const getAdminProfile = async (req, res) => {
 
 const getMatchRequests = async (req, res) => {
     try {
-        const matchRequests = await matchRequest.find().sort({createdAt: -1});
+        const matchRequests = await matchRequest.find().sort({ createdAt: -1 });
         res.status(200).json(matchRequests);
     } catch (error) {
         console.error(error);
@@ -1007,6 +1009,83 @@ const getTotalRefundedData = async (req, res) => {
     }
 };
 
+const getAllTournament2 = async (req, res) => {
+    const { month } = req.body;
+    const startDate = `${month}-01`;
+    const endDate = `${month}-31`;
+    try {
+        const tournaments = await tournamentModel.find(
+            {
+                status: "approved",
+                deadline: {
+                    $gte: startDate,
+                    $lte: endDate
+                }
+            }
+        ).sort({ createdAt: -1 });
+
+        res.status(200).json({ tournaments });
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error" });
+    }
+}
+
+const submitTournamentWalletData = async (req, res) => {
+
+    try {
+        const { tournament_id, tournamentName, contact, paidAmount, dueAmount, trxId, reference, paymentMethod, paymentDate } = req.body;
+
+        const result = await tournamentWaletModel.create(
+            { tournament_id: tournament_id, tournamentName: tournamentName, contact: contact, paidAmount: paidAmount, dueAmount: dueAmount, trxId: trxId, reference: reference, paymentMethod: paymentMethod, paymentDate: paymentDate },
+        );
+        res.json({
+            message: result,
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: error });
+    }
+};
+
+const getTournamentWalletHistoryData = async (req, res) => {
+    try {
+        const { tournament_id, selectedMonth } = req.body;
+        // const startDate = `${selectedMonth}-01`;
+        // const endDate = `${selectedMonth}-31`;
+
+       
+
+        if (tournament_id) {
+            const result = await tournamentWaletModel.find({tournament_id});
+        res.status(200).json(result);
+        }
+
+       
+
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error" });
+    }
+}
+
+
+const deleteTournamentWalletHistoryData = async (req, res) => {
+    try {
+        const { id } = req.body;
+
+        const result = await tournamentWaletModel.deleteOne({ _id: id });
+
+        if (result.deletedCount === 1) {
+            res.status(200).json({ ok: true, message: "Wallet history deleted successfully" });
+        }
+        else {
+            res.status(404).json({ ok: false, message: "Wallet history not found" });
+        }
+
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error" });
+    }
+}
+
 
 
 module.exports = {
@@ -1049,5 +1128,11 @@ module.exports = {
     submitTurfWalletData,
     getWalletHistoryData,
     deleteWalletHistoryData,
-    getTotalRefundedData
+    getTotalRefundedData,
+
+
+    getAllTournament2,
+    submitTournamentWalletData,
+    getTournamentWalletHistoryData,
+    deleteTournamentWalletHistoryData
 };

@@ -2,8 +2,8 @@ const mongoose = require("mongoose");
 
 
 const tournamentWaletSchema = new mongoose.Schema({
-    turf_id: { type: String },
-    turfName: { type: String },
+    tournament_id: { type: String },
+    tournamentName: { type: String },
     contact: { type: String },
     paidAmount: { type: String },
     dueAmount: { type: String },
