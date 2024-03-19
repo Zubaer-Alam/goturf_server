@@ -41,10 +41,12 @@ const {
     deleteWalletHistoryData,
     getAllDuePaidAmount,
     getTotalRefundedData,
-    getAllTournament2,
     submitTournamentWalletData,
     deleteTournamentWalletHistoryData,
-    getTournamentWalletHistoryData
+    getTournamentWalletHistoryData,
+    updateTournamentStatus,
+    getAllApprovedTournament,
+    getAllTournaments
 } = require("../controllers/admin.controller");
 
 const { logout } = require("../util");
@@ -99,9 +101,11 @@ router.post("/deleteWalletHistoryData", deleteWalletHistoryData);
 router.post("/getTotalRefundedData", getTotalRefundedData);
 
 
-router.post("/getAllTournament2", getAllTournament2);
+router.post("/getAllApprovedTournament", getAllApprovedTournament);
+router.post("/getAllTournaments", getAllTournaments);
 router.post("/submitTournamentWalletData", submitTournamentWalletData);
 router.post("/getTournamentWalletHistoryData", getTournamentWalletHistoryData);
 router.post("/deleteTournamentWalletHistoryData", deleteTournamentWalletHistoryData);
+router.post("/updateTournamentStatus", updateTournamentStatus);
 
 module.exports = router;

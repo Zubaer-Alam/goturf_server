@@ -1009,7 +1009,7 @@ const getTotalRefundedData = async (req, res) => {
     }
 };
 
-const getAllTournament2 = async (req, res) => {
+const getAllApprovedTournament = async (req, res) => {
     const { month } = req.body;
     const startDate = `${month}-01`;
     const endDate = `${month}-31`;
@@ -1017,6 +1017,26 @@ const getAllTournament2 = async (req, res) => {
         const tournaments = await tournamentModel.find(
             {
                 status: "approved",
+                deadline: {
+                    $gte: startDate,
+                    $lte: endDate
+                }
+            }
+        ).sort({ createdAt: -1 });
+
+        res.status(200).json({ tournaments });
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error" });
+    }
+}
+
+const getAllTournaments = async (req, res) => {
+    const { month } = req.body;
+    const startDate = `${month}-01`;
+    const endDate = `${month}-31`;
+    try {
+        const tournaments = await tournamentModel.find(
+            {
                 deadline: {
                     $gte: startDate,
                     $lte: endDate
@@ -1086,6 +1106,25 @@ const deleteTournamentWalletHistoryData = async (req, res) => {
     }
 }
 
+const updateTournamentStatus = async (req, res) => {
+    try {
+        const { tournament_id, status } = req.body;
+        const updatedTournament = await tournamentModel.findOneAndUpdate(
+            {tournament_id},
+            { status },
+            { upsert: false, new: true }
+        );
+        if (updatedTournament) {
+            res.status(200).json({ message: "Tournament status updated successfully", status: updatedTournament.status });
+        } else {
+            res.status(404).json({ error: "Tournament not found" });
+        }
+    } catch (error) {
+        console.error(error);
+        res.status(200).json({ error: "Internal server error" , msg : error});
+    }
+}
+ 
 
 
 module.exports = {
@@ -1131,8 +1170,10 @@ module.exports = {
     getTotalRefundedData,
 
 
-    getAllTournament2,
+    getAllApprovedTournament,
+    getAllTournaments,
     submitTournamentWalletData,
     getTournamentWalletHistoryData,
-    deleteTournamentWalletHistoryData
+    deleteTournamentWalletHistoryData,
+    updateTournamentStatus
 };
